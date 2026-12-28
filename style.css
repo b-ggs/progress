@@ -34,7 +34,6 @@ body{margin:0;font-family:var(--font-sans);background:#17151a;color:#fff}
 .months span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .study footer{border-top:1px solid color-mix(in srgb,currentColor 23%,transparent);padding:2.7vh 0;font-size:15px}
 .study footer span{gap:10px}
-.print{--paper:#f6f1e6;--type:#213a32;--a:#1b544a;--b:#b34923;--active:var(--type);--inverse:var(--paper)}
 .print .study{font-family:Bodoni}
 .print h1{font:500 2.35rem Bodoni;letter-spacing:-.065em}
 .print header{border-bottom:1px solid}
@@ -69,15 +68,6 @@ body{margin:0;font-family:var(--font-sans);background:#17151a;color:#fff}
 .months span:first-child{transform:none}
 .months span:last-child{transform:translateX(-100%)}
 
-.print.plum {
-  --paper: var(--background);
-  --type: var(--foreground);
-  --a: var(--text-brand);
-  --b: var(--text-info);
-  --active: var(--fill-selected);
-  --inverse: var(--ink);
-}
-.print.plum :is(footer,time,.months) {color:var(--muted-foreground)}
 
 .print .plot{container-type:size}
 .print .reading{display:grid;grid-template-columns:auto auto;column-gap:2vw;row-gap:1.5cqh}
@@ -93,3 +83,6 @@ body{margin:0;font-family:var(--font-sans);background:#17151a;color:#fff}
 
 .print .records{display:flex;justify-content:center;gap:1.5em;color:inherit}
 .print .records span{margin:0;letter-spacing:0}
+
+.print .waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.print .study::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.085;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}

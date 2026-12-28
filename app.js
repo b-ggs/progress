@@ -2,7 +2,7 @@ const app = document.querySelector('#app')
 const tip = document.querySelector('#tip')
 const settings = document.querySelector('#settings')
 const themes = {
-  print:['Field Notes',drawView], neon:['Night Run',renderNeon],
+  print:['Afterglow',drawView], neon:['Night Run',renderNeon],
   moire:['Forma',posterView], tide:['Undertow',artView],
   skyline:['Night Shift',placesView],
   strata:['Strata',prismView],
@@ -137,7 +137,7 @@ let positions=[]
 function render(){
   tip.hidden=true
   const refocus=document.activeElement.matches('.configure')
-  app.className=theme+(['print','neon'].includes(theme)?' plum':'')
+  app.className=theme+(theme==='neon'?' plum':'')
   const draw=themes[theme][1]
   if(draw===renderNeon) draw(app,data,range,unit)
   else draw(theme,app,data,range,unit)
