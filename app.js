@@ -1,5 +1,4 @@
 const app = document.querySelector('#app')
-const tip = document.querySelector('#tip')
 const settings = document.querySelector('#settings')
 const themes = {
   afterglow:['Afterglow',drawView], neon:['Night Run',renderNeon],
@@ -44,6 +43,8 @@ if(daily && saved.today!==today){
 }
 
 let data, selected, allRows
+// The check-in under the mouse, shown in place of the selected one.
+let hovered=null
 function loadRange(){
   allRows=historyRows.map(row=>({...row,weight:unit==='kg'?row.kg:row.kg/0.45359237}))
   goal.weight=unit==='kg'?goal.kg:goal.kg/0.45359237
@@ -83,7 +84,8 @@ function timeTicks(){
   })
 }
 function currentIndex(){
-  return selectableRows().findIndex(row=>row.date===selected)
+  const shown=hovered??selected
+  return selectableRows().findIndex(row=>row.date===shown)
 }
 function currentRow(){
   return selectableRows()[currentIndex()]
@@ -139,9 +141,10 @@ function records(key){
 }
 function chartHeader(){
   const i=currentIndex()
+  const {date}=currentRow()
   return `<header class="chart-header">
     <button data-step="-1" aria-label="Previous check-in" ${i===0?'disabled':''}>‹</button>
-    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${selected===goal.date?'Goal · ':''}${formatDate(selected)}</button>
+    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${date===goal.date?'Goal · ':''}${formatDate(date)}</button>
     <button data-step="1" aria-label="Next check-in" ${i===selectableRows().length-1?'disabled':''}>›</button>
     <button class="configure" aria-label="Chart settings" aria-haspopup="dialog">
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
@@ -152,7 +155,6 @@ function chartHeader(){
 }
 let positions=[]
 function render(){
-  tip.hidden=true
   const refocus=document.activeElement.matches('.configure')
   app.className=theme+(theme==='neon'?' plum':'')
   const draw=themes[theme][1]
@@ -189,15 +191,21 @@ function applySettings(next){
 }
 function select(index){
   const row=selectableRows()[index]
-  if(!row || row.date===selected) return
+  if(!row) return
+  const shown=currentRow().date
   selected=row.date
-  render()
+  hovered=null
+  if(row.date!==shown) render()
 }
 
 app.onclick=e=>{
   const button=e.target.closest('button')
   if(!button) return
-  if(button.hasAttribute("data-index")) return select(Number(button.dataset.index))
+  if(button.hasAttribute("data-index")){
+    // Pointer down already selected the hovered check-in.
+    if(!hovered) select(Number(button.dataset.index))
+    return
+  }
   if(button.matches('.configure')) return openSettings()
   if(!button.dataset.step) return
   const step=button.dataset.step
@@ -212,24 +220,31 @@ function nearest(e){
   }
   return {best,distance}
 }
-let beforeGoal=null
-function previewGoal(){
-  tip.hidden=true
-  if(selected===goal.date) return
-  beforeGoal=selected
-  select(data.length)
+function closestByX(points,x){
+  return points.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a)
 }
-function endGoalPreview(){
-  if(beforeGoal && selected===goal.date) select(data.findIndex(row=>row.date===beforeGoal))
-  beforeGoal=null
+function overChart(e){
+  if(e.target.closest('header')) return false
+  const margin=40
+  const xs=positions.map(point=>point.x),ys=positions.map(point=>point.y)
+  return e.clientX>=Math.min(...xs)-margin && e.clientX<=Math.max(...xs)+margin
+    && e.pageY>=Math.min(...ys)-margin && e.pageY<=Math.max(...ys)+margin
+}
+function hover(e){
+  if(!overChart(e)) return endHover()
+  const {date}=selectableRows()[closestByX(positions,e.clientX).i]
+  const shown=currentRow().date
+  hovered=date
+  if(date!==shown) render()
+}
+function endHover(){
+  const shown=currentRow().date
+  hovered=null
+  if(selected!==shown) render()
 }
 let drag
 function scrub(e){
-  let closest=drag[0]
-  for(const p of drag){
-    if(Math.abs(p.x-e.clientX)<Math.abs(closest.x-e.clientX)) closest=p
-  }
-  select(closest.i)
+  select(closestByX(drag,e.clientX).i)
 }
 let touchOrigin
 let horizontalDrag=false
@@ -241,8 +256,12 @@ function lockScroll(e){
 }
 app.addEventListener('touchmove',lockScroll,{passive:false})
 app.onpointerdown=e=>{
-  beforeGoal=null
   if(!e.isPrimary||e.button!==0||e.target.closest('header')) return
+  if(e.pointerType==='mouse'){
+    hover(e)
+    selected=hovered??selected
+    return
+  }
   const {best,distance}=nearest(e)
   if(!best) return
   drag=positions
@@ -256,26 +275,13 @@ app.onpointerdown=e=>{
 }
 app.onpointermove=e=>{
   if(drag && app.hasPointerCapture(e.pointerId)) return scrub(e)
-  if(e.pointerType!=='mouse') return
-  const {best,distance}=nearest(e)
-  if(distance<=18 && best.i===data.length) return previewGoal()
-  endGoalPreview()
-  tip.hidden=distance>18
-  if(tip.hidden) return
-  const row=data[best.i]
-  const fat=formatReading(row,'fat')
-  tip.innerHTML=`<b>${formatDate(row.date)}</b><br>${row.weight.toFixed(1)} ${unit} · ${fat==='—'?'Body fat unrecorded':fat+'% body fat'}`
-  tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,e.clientX-tip.offsetWidth/2))+'px'
-  tip.style.top=(e.clientY>100?e.clientY-tip.offsetHeight-14:e.clientY+14)+'px'
+  if(e.pointerType==='mouse') hover(e)
 }
 app.onlostpointercapture=()=>{
   drag=null
   touchOrigin=null
 }
-app.onpointerleave=()=>{
-  tip.hidden=true
-  endGoalPreview()
-}
+app.onpointerleave=endHover
 window.onkeydown=e=>{
   if(settings.open) return
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -284,18 +290,20 @@ window.onkeydown=e=>{
       theme=ids[(ids.indexOf(theme)+dir+ids.length)%ids.length]
       save()
       render()
-    } else select(currentIndex()+dir)
+    } else {
+      endHover()
+      select(currentIndex()+dir)
+    }
   }
   if(e.key==='Escape') select(data.length-1)
 }
 window.onresize=render
-window.onscroll=()=>{tip.hidden=true}
 loadRange()
 render()
 document.fonts.ready.then(render)
 
 function openSettings(){
-  tip.hidden=true
+  endHover()
   const original={theme,range,unit,selected}
   let starred=defaultTheme
   function options(label,name,values,active){
