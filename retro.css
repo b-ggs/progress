@@ -28,7 +28,7 @@
 .radio .rt strong{font:400 min(11vw,15vh)/1.2 Anton;text-shadow:0 0 22px currentColor;letter-spacing:.01em}
 .radio .rt section{letter-spacing:.15em;text-transform:uppercase}
 .radio .rt-line{border-block:1px solid #d8bd8980;background:linear-gradient(#0d060a55,#51363955 48%,#160d1590)}
-.ticket .rt{--panel:#f0dfc8;--r1:#80284a;--r2:#254456;background:#332032;padding:8vh 5vw;color:var(--r1);text-transform:uppercase}
+.ticket .rt{overflow:clip;--panel:#f0dfc8;--r1:#80284a;--r2:#254456;background:#332032;padding:8vh 5vw;color:var(--r1);text-transform:uppercase}
 .ticket .rt-case{background:repeating-linear-gradient(50deg,#b6807d12 0 1px,transparent 1px 4px),var(--panel);padding:3vh 16% 3vh 3%;outline:5px double;outline-offset:-13px;box-shadow:0 9px 24px #190c18}
 .ticket .chart-header{border-bottom:4px double;margin-bottom:2vh}
 .ticket .rt aside{position:absolute;right:0;top:0;height:100%;width:13%;display:flex;writing-mode:vertical-rl;align-items:center;justify-content:center;border-left:3px dashed;background:#aa405523;font-size:4em;line-height:1}
