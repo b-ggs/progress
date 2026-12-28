@@ -1,3 +1,26 @@
+function transitionHorizon(canvas,city,target){
+  cancelAnimationFrame(canvas.frame)
+  canvas.light ??= target
+  // Keep the last frame time across new targets so fast scrubbing can't stall the sky.
+  canvas.lastFrame ??= performance.now()
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+  function tick(now){
+    if(!canvas.isConnected) return
+    // Cap slow frames so a hitch doesn't show up as a jump in daylight.
+    const elapsed=Math.min(32,Math.max(0,now-canvas.lastFrame))
+    const remaining=(target-canvas.light)*Math.exp(-elapsed/150)
+    const settled=reducedMotion || Math.abs(remaining)<.002
+    canvas.light=settled?target:target-remaining
+    canvas.lastFrame=settled?null:now
+    const scene=canvas.parentElement
+    scene.classList.toggle('night',canvas.light<.16)
+    scene.classList.toggle('dawn',canvas.light>=.16 && canvas.light<.36)
+    paintHorizon(canvas,city,canvas.light)
+    if(!settled) canvas.frame=requestAnimationFrame(tick)
+  }
+  canvas.frame=requestAnimationFrame(tick)
+}
+
 window.horizonView = (view,root,data,range,unit)=>{
   const weights=allRows.map(row=>row.kg)
   const high=Math.max(...weights), low=Math.min(...weights)
@@ -9,14 +32,16 @@ window.horizonView = (view,root,data,range,unit)=>{
       <strong>${reading(key)}<small>${k?'%':unit}</small></strong>
       ${records(key)}
     </section>`).join('')
-  root.innerHTML=`<div class="horizon ${light<.16?'night':light<.36?'dawn':''}">
-    <canvas aria-hidden="true"></canvas>
+  const canvas=root.querySelector('.horizon canvas') || document.createElement('canvas')
+  canvas.setAttribute('aria-hidden','true')
+  root.innerHTML=`<div class="horizon">
     ${chartHeader()}
     <article>${readings}</article>
     <div class="horizon-chart"></div>
     <footer>${timeTicks().map(t=>`<span>${t.label}</span>`).join('')}</footer>
   </div>`
-  paintHorizon(root.querySelector('canvas'),view==='cityscape',light)
+  root.firstElementChild.prepend(canvas)
+  transitionHorizon(canvas,view==='cityscape',light)
 
   const chart=root.querySelector('.horizon-chart')
   const w=chart.clientWidth, h=chart.clientHeight

@@ -1,8 +1,11 @@
 window.paintHorizon=(canvas,city,t)=>{
   const ratio=Math.min(devicePixelRatio,2)
-  const w=canvas.width=Math.round(canvas.clientWidth*ratio)
-  const h=canvas.height=Math.round(canvas.clientHeight*ratio)
+  const w=Math.round(canvas.clientWidth*ratio)
+  const h=Math.round(canvas.clientHeight*ratio)
+  if(canvas.width!==w) canvas.width=w
+  if(canvas.height!==h) canvas.height=h
   const ctx=canvas.getContext('2d')
+  ctx.save()
 
   // Crop the sides on tall screens, keeping the sun and the main peak in view.
   const width=Math.max(520,Math.min(720,w/h*600))
@@ -106,9 +109,14 @@ window.paintHorizon=(canvas,city,t)=>{
     rect(0,195,720,53,tone('373f79','817cb6','e8a7aa','92c4dd','78d3db'))
     for(let i=0;i<650;i++){
       const x=random()*720,y=196+random()*52,length=random()*16
-      const reflection=Math.abs(x-sunX)<random()*66 && t>.38
+      const reflection=random()*66-Math.abs(x-sunX)
       const water=random()<.52?'#ffffff60':'#424d843a'
-      rect(x,y,length,1,reflection?'#fff6bbcc':water)
+      rect(x,y,length,1,water)
+      if(reflection>0 && t>.35){
+        ctx.globalAlpha=Math.min(1,(t-.35)*10,reflection/12)
+        rect(x,y,length,1,'#fff6bbcc')
+        ctx.globalAlpha=1
+      }
     }
     path(dark,'M0 197H720',5)
     ctx.translate(right,0)
@@ -166,4 +174,5 @@ window.paintHorizon=(canvas,city,t)=>{
 
   if(city)cityscape()
   else valley()
+  ctx.restore()
 }
