@@ -50,7 +50,7 @@ function loadRange(){
   const start=new Date(allRows.at(-1).date)
   start.setMonth(start.getMonth()-(range==='6M'?6:12))
   data=range==='All'?allRows:allRows.filter(row=>row.date>=start)
-  if(!data.some(row=>row.date===selected)) selected=data.at(-1).date
+  if(!selectableRows().some(row=>row.date===selected)) selected=data.at(-1).date
 }
 // The goal sits one step after the latest check-in.
 function selectableRows(){
@@ -136,7 +136,8 @@ function chartHeader(){
 let positions=[]
 function render(){
   tip.hidden=true
-  document.body.className=theme+(['print','neon'].includes(theme)?' plum':'')
+  const refocus=document.activeElement.matches('.configure')
+  app.className=theme+(['print','neon'].includes(theme)?' plum':'')
   const draw=themes[theme][1]
   if(draw===renderNeon) draw(app,data,range,unit)
   else draw(theme,app,data,range,unit)
@@ -147,6 +148,27 @@ function render(){
     const box=el.getBoundingClientRect()
     return {i,x:box.x+box.width/2,y:box.y+box.height/2+scrollY}
   })
+  if(refocus) app.querySelector('.configure').focus({preventScroll:true})
+}
+let fading=false
+let stale=false
+async function crossfade(){
+  if(!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return render()
+  // Starting a transition cuts off the running one, so let it finish and then catch up.
+  stale=true
+  if(fading) return
+  fading=true
+  while(stale){
+    stale=false
+    await document.startViewTransition(render).finished
+  }
+  fading=false
+}
+function applySettings(next){
+  if(next.theme===theme && next.range===range && next.unit===unit) return;
+  ({theme,range,unit,selected}=next)
+  loadRange()
+  crossfade()
 }
 function select(index){
   const row=selectableRows()[index]
@@ -257,7 +279,7 @@ document.fonts.ready.then(render)
 
 function openSettings(){
   tip.hidden=true
-  let chosen=theme
+  const original={theme,range,unit,selected}
   let onlyFavorites=false
   const stars=new Set(favorites)
   function options(label,name,values,active){
@@ -279,6 +301,9 @@ function openSettings(){
     <footer><label><input type="checkbox" name="daily" ${daily?'checked':''}>Change theme daily</label>
     <button class="apply">Done</button></footer>
   </form>`
+  // Load every theme's fonts up front so previews don't fade in with fallbacks.
+  document.fonts.forEach(font=>font.load())
+  const form=settings.querySelector('form')
   const list=settings.querySelector('.previews')
   const filter=settings.querySelector('.favorites')
   function update(){
@@ -287,15 +312,21 @@ function openSettings(){
     for(const card of list.children){
       const id=card.dataset.id
       card.hidden=onlyFavorites&&!stars.has(id)
-      card.firstElementChild.setAttribute('aria-pressed',id===chosen)
+      card.firstElementChild.setAttribute('aria-pressed',id===theme)
       card.lastElementChild.setAttribute('aria-pressed',stars.has(id))
       card.lastElementChild.textContent=stars.has(id)?'★':'☆'
     }
   }
-  list.innerHTML=[chosen,...ids.filter(id=>id!==chosen)].map(id=>
+  list.innerHTML=[theme,...ids.filter(id=>id!==theme)].map(id=>
     `<div data-id="${id}"><button class="preview" type="button"><img alt="" loading="lazy" src="previews/${id}.webp">${themes[id][0]}</button>
     <button type="button" class="star" aria-label="Favorite ${themes[id][0]}"></button></div>`
   ).join('')
+  function preview(id){
+    const values=new FormData(form)
+    applySettings({theme:id,range:values.get('period'),unit:values.get('weight'),selected:original.selected})
+    update()
+  }
+  form.onchange=()=>preview(theme)
   list.onclick=e=>{
     const button=e.target.closest('button')
     if(!button) return
@@ -304,32 +335,29 @@ function openSettings(){
       if(stars.has(id)) stars.delete(id)
       else stars.add(id)
       if(!stars.size) onlyFavorites=false
-    }else chosen=id
-    update()
+      update()
+    }else preview(id)
   }
   filter.onclick=()=>{onlyFavorites=!onlyFavorites;update()}
   settings.querySelector('.random').onclick=()=>{
-    const choices=(onlyFavorites?[...stars]:ids).filter(id=>id!==chosen)
-    chosen=choices[Math.floor(Math.random()*choices.length)]||chosen
-    update()
+    const choices=(onlyFavorites?[...stars]:ids).filter(id=>id!==theme)
+    preview(choices[Math.floor(Math.random()*choices.length)]||theme)
     list.querySelector('.preview[aria-pressed=true]').scrollIntoView({block:'center'})
   }
   settings.querySelector('.close').onclick=()=>settings.close()
-  settings.querySelector('form').onsubmit=e=>{
+  form.onsubmit=e=>{
     e.preventDefault()
-    const values=new FormData(e.currentTarget)
-    theme=chosen
-    range=values.get('period')
-    unit=values.get('weight')
-    daily=values.has('daily')
+    daily=new FormData(form).has('daily')
     favorites.clear()
     stars.forEach(id=>favorites.add(id))
     save()
-    settings.close()
-    loadRange()
-    render()
-    app.querySelector('.configure').focus({preventScroll:true})
+    settings.close('done')
   }
+  settings.onclose=()=>{
+    app.querySelector('.configure').focus({preventScroll:true})
+    if(settings.returnValue!=='done') applySettings(original)
+  }
+  settings.returnValue=''
   update()
   settings.showModal()
   settings.scrollTop=0
