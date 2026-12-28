@@ -1,5 +1,5 @@
 const horizonScenes={
-  cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.16,dawn:.36,moving:true},
+  cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.16,chartNight:.26,dawn:.36,moving:true},
   alpine:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,false,t,time),focus:.5,night:.16,dawn:.36,moving:true},
   lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true},
   halo:{backdrop:paintHaloCity,paint:paintHalo,focus:.5,moving:true},
@@ -52,6 +52,7 @@ function transitionHorizon(canvas,view,target){
     const night=canvas.light<(scene.night??0)
     canvas.parentElement.classList.toggle('night',night)
     canvas.parentElement.classList.toggle('dawn',!night && canvas.light<(scene.dawn??0))
+    canvas.parentElement.classList.toggle('dark-chart',canvas.light<(scene.chartNight??0))
     paintScene(canvas,scene,canvas.light,moving?now/1000:3)
     if(running) canvas.frame=requestAnimationFrame(tick)
   }
@@ -73,13 +74,15 @@ window.horizonView = (view,root,data,range,unit)=>{
     ${chartHeader()}
     <article>${readings}</article>
     <div class="horizon-chart"></div>
-    <footer>${timeTicks().map(t=>`<span>${t.label}</span>`).join('')}</footer>
+    <footer></footer>
   </div>`
   root.firstElementChild.prepend(canvas)
   transitionHorizon(canvas,view,light)
 
   const chart=root.querySelector('.horizon-chart')
   const w=chart.clientWidth, h=chart.clientHeight
+  const ticks=timeTicks(view==='lighthouse' && innerWidth>=700?w:innerWidth)
+  root.querySelector('footer').innerHTML=ticks.map(t=>`<span>${t.label}</span>`).join('')
   let paths='',nodes=''
   for(const [k,key] of keys.entries()){
     const rows=data.map((row,i)=>({i,date:row.date,value:row[key]})).filter(row=>row.value!==null)

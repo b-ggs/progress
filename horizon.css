@@ -24,6 +24,24 @@
 .horizon-chart g:hover circle{r:6px}
 .horizon footer{position:absolute;inset:54% 6% auto;font:clamp(11px,1vw,15px) Plex}
 .horizon footer span{width:0;display:flex;justify-content:center;white-space:nowrap}
+@media(min-width:700px){
+  .lighthouse .horizon article{inset:max(64px,10%) auto 51% 6%;flex-direction:column;align-items:start;justify-content:space-between}
+  .lighthouse .horizon strong{font-size:min(7vw,10.8vh)}
+  .lighthouse .horizon-chart{inset:15% 6% 56% 34%}
+  .lighthouse .horizon footer{top:47%;left:34%}
+
+  .cityscape .horizon-chart{top:max(74px,12%);bottom:71%}
+  .cityscape .horizon.dark-chart .horizon-chart{--weight:#ffebbc;--fat:#baf5ff}
+  .cityscape .horizon footer{top:31%}
+  .cityscape .horizon article{inset:38% 6% 41%;justify-content:space-between}
+
+  .halo .horizon article{justify-content:center;align-items:safe center;gap:9%}
+  .halo .horizon section{width:30%}
+  :is(.lighthouse,.cityscape,.halo) .horizon section{
+    display:flex;flex-direction:column;align-items:start
+  }
+  .cityscape .horizon section.fat,.halo .horizon section.weight{align-items:end}
+}
 @media(max-width:699px){
   .horizon article{inset:56px 1% 69%}
   .horizon strong{font-size:12.5vw}

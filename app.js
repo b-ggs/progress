@@ -73,8 +73,8 @@ function goalMark(path,[x,y],color,{halo='transparent'}={}){
     <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="5 5"/>
     <g data-index="${data.length}" transform="translate(${x} ${y})" fill="${halo}" stroke="${color}" stroke-width="2"><circle r="5"/></g>`
 }
-function timeTicks(){
-  const count = innerWidth<480?2:innerWidth<900?4:6
+function timeTicks(width=innerWidth){
+  const count = width<480?2:width<900?4:6
   const start = data[0].date.getTime()
   const span = axisEnd()-start
   return Array.from({length:count+1},(_,i)=>{
