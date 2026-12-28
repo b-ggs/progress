@@ -12,7 +12,8 @@ const themes = {
   stitch:['Thread Count',craftView], camera:['Frame 35',objectsView], snow:['First Snow',placesView],
   chalk:['Daily Practice',craftView], mac:['Body.app',retroView], strata:['Strata',prismView],
   ticket:['Pacific Express',retroView], comic:['Kapow!',atelierView], rain:['Drizzle',weatherView],
-  radio:['Harmonic',retroView], oracle:['Oracle',prismView], desert:['Mesa',weatherView]
+  radio:['Harmonic',retroView], oracle:['Oracle',prismView], desert:['Mesa',weatherView],
+  cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView]
 }
 const ids = Object.keys(themes)
 const formatDate = date => date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})

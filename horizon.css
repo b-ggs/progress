@@ -1,0 +1,26 @@
+.horizon{
+  position:relative;height:100dvh;min-height:560px;overflow:hidden;
+  color:#192144;--weight:#371641;--fat:#062f46;
+  font:600 clamp(12px,1.25vw,19px) var(--font-sans)
+}
+.horizon.night{color:#fff9ed;--weight:#ffebbc;--fat:#baf5ff}
+.horizon.dawn .chart-header{color:#fff9ed}
+.horizon canvas{position:absolute;inset:0;width:100%;height:100%}
+.horizon article,.horizon footer{display:flex;align-items:center;justify-content:space-between}
+.horizon article{position:absolute;inset:64px 6% 68%;justify-content:space-around}
+.horizon section{text-align:center}
+.horizon section div span{margin-left:.45em}
+.horizon strong{display:block;font:550 min(10vw,12vh)/1 var(--font-display);letter-spacing:-.025em;margin:.04em 0 .08em}
+.horizon small{font-size:.36em;vertical-align:top;line-height:1.7;margin-left:.12em;letter-spacing:-.03em}
+.horizon .weight{color:var(--weight)}
+.horizon .fat{color:var(--fat)}
+.horizon-chart{position:absolute;inset:35% 6% 48%}
+.horizon-chart svg{overflow:visible}
+.horizon-chart g:hover circle{r:6px}
+.horizon footer{position:absolute;inset:54% 6% auto;font:clamp(11px,1vw,15px) Plex}
+.horizon footer span{width:0;display:flex;justify-content:center;white-space:nowrap}
+@media(max-width:699px){
+  .horizon article{inset:56px 1% 69%}
+  .horizon strong{font-size:12.5vw}
+  .horizon-chart,.horizon footer{left:9%;right:9%}
+}
