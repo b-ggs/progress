@@ -4,7 +4,7 @@ function foilView(view,root,rows,range,unit){
     const suffix=k?'%':unit
     const value=reading(key)
     const num=metal?`<svg viewBox="0 0 550 180"><text x="260" y="154" text-anchor="middle" fill="url(#metal${k})" stroke="url(#edge)" stroke-width="3">${value}<tspan font-size="61" dy="-81" dx="8">${suffix}</tspan></text></svg>`:`<strong>${value}<small>${suffix}</small></strong>`
-    return `<section>${num}<span>${k?'Body fat':'Weight'}　${change(key)} ${k?'pts':unit}</span>${records(key)}</section>`
+    return `<section>${num}<span>${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>${records(key)}</section>`
   }).join('')
   root.innerHTML=`<div class="foil"><div class="sheet">
     ${chartHeader()}
@@ -26,15 +26,17 @@ function foilView(view,root,rows,range,unit){
   }
   for(const [k,key] of ['weight','fat'].entries()){
     const points=rows.map((r,i)=>({x:pad+datePosition(r.date)*(w-pad*2),v:r[key],i})).filter(p=>p.v!==null)
-    const values=points.map(p=>p.v)
-    const high=Math.max(...values),low=Math.min(...values)
+    const [low,high]=valueRange(key)
     const top=metal?.305+k*.21:.36+k*.295
     const color=metal?(k?'var(--sky)':'var(--pink)'):(k?'#25605e':'#93265e')
-    const line=points.map(({x,v})=>[x,h*(top+(high-v)/(high-low)*(metal?.175:.225))])
+    const y=v=>h*(top+(high-v)/(high-low)*(metal?.175:.225))
+    const line=points.map(({x,v})=>[x,y(v)])
+    const target=[pad+datePosition(goal.date)*(w-pad*2),y(goal[key])]
     if(!metal){
       for(let y=0;y<=4;y++)svg+=`<path d="M0 ${h*(top+y*.05625)}h${w}" stroke="var(--ink)" opacity=".3" stroke-dasharray="2 5"/>`
     }
     svg+=`<path d="${curve(line,!metal)}" stroke="${color}" stroke-width="${metal?2.5:2}"/>`
+    svg+=goalMark(`M${line.at(-1)}L${target}`,target,color,metal?{}:{shape:'<rect x="-5" y="-5" width="10" height="10"/>'})
     line.forEach(([x,y],i)=>{
       const r=i===line.length-1?6:phone?2:3.5
       svg+=`<g data-index="${points[i].i}" transform="translate(${x} ${y})" stroke="${color}" stroke-width="1.5" fill="${metal?'var(--crust)':'#fff4de'}">${metal?`<circle r="${r}"/>`:`<rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}"/>`}</g>`

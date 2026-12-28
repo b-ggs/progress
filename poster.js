@@ -2,7 +2,7 @@ function posterView(view,root,data,range,unit){
   const silk=view==='moire', phone=innerWidth<700
   const metrics=['weight','fat'].map((key,k)=>{
     return `<section><strong>${reading(key)}<sup>${k?'%':unit}</sup></strong>
-      <span>${k?'Body fat':'Weight'}　${change(key)} ${k?'pts':unit}</span>${records(key)}</section>`
+      <span>${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>${records(key)}</section>`
   }).join('')
   root.innerHTML=`<div class="poster">${chartHeader()}
     <article>${metrics}</article>
@@ -10,11 +10,14 @@ function posterView(view,root,data,range,unit){
     </footer></div>`
   const area=root.querySelector('article')
   const w=area.clientWidth,h=area.clientHeight,pad=phone?22:w*.045
+  const targets=[]
   const series=['weight','fat'].map((key,k)=>{
     const rows=data.map((row,i)=>({i,x:pad+datePosition(row.date)*(w-pad*2),v:row[key]})).filter(p=>p.v!==null)
-    const values=rows.map(p=>p.v),high=Math.max(...values),low=Math.min(...values)
+    const [low,high]=valueRange(key)
     const start=silk?(phone?.45:.4)+k*.23:.32+k*.16
-    return rows.map(({x,v,i})=>({x,i,y:h*(start+(silk?.24:.19)*(high-v)/(high-low))}))
+    const y=v=>h*(start+(silk?.24:.19)*(high-v)/(high-low))
+    targets.push([pad+datePosition(goal.date)*(w-pad*2),y(goal[key])])
+    return rows.map(({x,v,i})=>({x,i,y:y(v)}))
   })
   let art=''
   if(silk){
@@ -38,6 +41,7 @@ function posterView(view,root,data,range,unit){
     const color=silk?(k?'var(--sky)':'var(--pink)'):(k?'var(--green)':'var(--mauve)')
     if(!silk)art+=`<path d="${d}" stroke="var(--ink)" stroke-width="12"/>`
     art+=`<path d="${d}" stroke="${color}" stroke-width="${silk?2:7}"/>`
+    art+=goalMark(`M${points.at(-1).x} ${points.at(-1).y}L${targets[k]}`,targets[k],silk?color:'var(--ink)')
     art+=points.map(({x,y,i})=>`<circle data-index="${i}" cx="${x}" cy="${y}" r="${i===data.length-1?8:phone?2:silk?3:4.5}" stroke="${silk?color:'var(--ink)'}" stroke-width="2" fill="${silk?'var(--crust)':'var(--rosewater)'}"/>`).join('')
   })
   area.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${h}" fill="none" stroke-linecap="round">${art}</svg>`)

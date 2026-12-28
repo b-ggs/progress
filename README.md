@@ -8,6 +8,10 @@ A static, browser-based weight and body fat chart. Open `index.html` in a browse
 - The downward and upward arrows below each reading mark the all-time low and high. Changes are relative to the start of the selected range.
 - In Cityscape and Alpine Valley, the sky brightens from night at your all-time highest weight to daylight at your lowest.
 
+## Goal
+
+`window.goal` in `checkins.js` sets a target date, weight in kilograms, and body fat percentage. Every theme draws a dashed line from the latest check-in to it until a check-in reaches that date. Hover over the goal marker, or select it like a check-in, to show the target in the main readings.
+
 ## Data
 
 `checkins.js` contains public measurements in chronological order. Each row holds a local calendar date, weight in kilograms, and body fat percentage. Use `null` for unrecorded body fat; the chart shows a value interpolated by date between the neighboring readings, marked with `~`. Theme previews are static snapshots. Browser preferences stay in local storage.

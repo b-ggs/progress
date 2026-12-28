@@ -4,7 +4,7 @@ function prismView(view,root,rows,range,unit){
     return `<section>
       <span>${k?'Body fat':'Weight'}</span>
       <strong>${reading(key)}<sup>${k?'%':unit}</sup></strong>
-      <span>${change(key)} ${k?'pts':unit}</span>
+      <span>${change(key)}${k?'%':' '+unit}</span>
     ${records(key)}</section>`
   }).join('')
   root.innerHTML=`<div class="prism">
@@ -32,9 +32,11 @@ function prismView(view,root,rows,range,unit){
   }
   for(const [k,key] of ['weight','fat'].entries()){
     const points=rows.map((row,i)=>({x:pad+datePosition(row.date)*(w-2*pad),v:row[key],i})).filter(p=>p.v!==null)
-    const high=Math.max(...points.map(p=>p.v)),low=Math.min(...points.map(p=>p.v))
+    const [low,high]=valueRange(key)
     const top=mystic?(mobile?.49:.47)+k*.205:(mobile?.37:.39)+k*.25
-    const line=points.map(({x,v})=>[x,h*(top+(high-v)/(high-low)*(mystic?.235:.20))])
+    const y=v=>h*(top+(high-v)/(high-low)*(mystic?.235:.20))
+    const line=points.map(({x,v})=>[x,y(v)])
+    const target=[pad+datePosition(goal.date)*(w-2*pad),y(goal[key])]
     const color=k?'var(--sky)':'var(--pink)'
     const path=curve(line,!mystic)
     if(!mystic){
@@ -42,13 +44,14 @@ function prismView(view,root,rows,range,unit){
       const fill=k?'#64c1cb':'#de89bd'
       art+=`<g stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round">
         <path d="${path}V${base}H${pad}Z" fill="${fill}"/>
-        <path d="M${w-pad} ${base}l${depth} ${-depth}V${line.at(-1)[1]-depth}l${-depth} ${depth}Z" fill="var(--surface1)"/>
+        <path d="M${line.at(-1)[0]} ${base}l${depth} ${-depth}V${line.at(-1)[1]-depth}l${-depth} ${depth}Z" fill="var(--surface1)"/>
         ${line.map(([x,y])=>`<path d="M${x} ${y}V${base}" opacity=".3"/>`).join('')}
         <path d="${path} ${line.slice().reverse().map(([x,y])=>'L'+(x+depth)+' '+(y-depth)).join(' ')}Z" fill="${color}"/>
         </g>`
     }else{
       art+=`<path d="${path}" stroke="${color}" stroke-width="1.8" fill="none"/>`
     }
+    nodes+=goalMark(`M${line.at(-1)}L${target}`,target,mystic?color:'var(--ink)',mystic?{shape:'<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/>'}:{})
     nodes+=line.map(([x,y],i)=>{
       const r=i===line.length-1?6:mobile?2:3
     return `<g data-index="${points[i].i}" transform="translate(${x} ${y})" stroke="${mystic?color:'var(--ink)'}" stroke-width="1.5" fill="${mystic?'var(--crust)':'#fffbed'}">

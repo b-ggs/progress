@@ -19,12 +19,12 @@ window.artView = (view, root, data, range, unit) => {
     </svg>`
   }
   const burst = `<svg class="sunprint" viewBox="-100 -100 200 200">${repeat(26,i=>`<path transform="rotate(${360*i/26})" d="M-6 1 L-4 -100 H4 L6 1Z" fill="currentColor"/>`)}</svg>`
-  const metric = (key,label,suffix,changeUnit) => `<div class="ar-${key}"><span>${label}</span><strong>${reading(key)}<small>${suffix}</small></strong><div class="ar-change">${change(key)} ${changeUnit}</div>${records(key)}</div>`
+  const metric = (key,label,suffix,changeUnit) => `<div class="ar-${key}"><span>${label}</span><strong>${reading(key)}<small>${suffix}</small></strong><div class="ar-change">${change(key)}${changeUnit}</div>${records(key)}</div>`
   root.innerHTML=`<section class="artboard">
     ${chartHeader()}
     <div class="artplot">
       ${garden?flowers()+flowers():paper?burst+burst:''}
-      ${metric('weight','Weight',unit,unit)}${metric('fat','Body fat','%','pts')}
+      ${metric('weight','Weight',unit,' '+unit)}${metric('fat','Body fat','%','%')}
     </div>
     <footer>${timeTicks().map(t=>`<span>${t.label}</span>`).join('')}</footer>
   </section>`
@@ -41,14 +41,15 @@ window.artView = (view, root, data, range, unit) => {
   }
   for(const [k,key] of ['weight','fat'].entries()){
     const indices=data.map((r,i)=>i).filter(i=>data[i][key]!=null)
-    const values=indices.map(i=>data[i][key])
-    const hi=Math.max(...values), span=hi-Math.min(...values)||1
+    const [lo,hi]=valueRange(key), span=hi-lo||1
     const top=view==='tide'?(phone?.48:.385):.305
-    const pts=indices.map((idx,i)=>[pad+datePosition(data[idx].date)*(w-2*pad), h*(top+k*.19+(hi-values[i])/span*(view==='tide'?.225:.18))])
+    const place=row=>[pad+datePosition(row.date)*(w-2*pad), h*(top+k*.19+(hi-row[key])/span*(view==='tide'?.225:.18))]
+    const pts=indices.map(i=>place(data[i])), target=place(goal)
     const color=k?'var(--ar-b)':'var(--ar-a)'
     const line='M'+pts.join(' L')
     if(paper) shapes+=`<path d="${line}" stroke="${color}" stroke-width="9" opacity=".3" transform="translate(2 5)" fill="none"/>`
     shapes+=`<path d="${line}" stroke="${color}" stroke-width="${paper?4:2.4}" stroke-linejoin="round" fill="none"/>`
+    pins+=goalMark(`M${pts.at(-1)}L${target}`,target,color)
     pins+=pts.map(([x,y],i)=>`<g data-index="${indices[i]}" transform="translate(${x} ${y})" style="color:${color}">
       <circle r="8" fill="transparent"/>${i===pts.length-1?'<circle r="9" fill="none" stroke="currentColor"/>':''}
       <circle r="${phone?2.3:3.5}" fill="var(--ar-bg)" stroke="currentColor" stroke-width="1.6"/></g>`).join('')

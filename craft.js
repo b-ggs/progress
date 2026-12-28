@@ -31,7 +31,7 @@ window.craftView = (view,root,data,range,unit)=>{
     return `<svg class="cr-fans"><defs>${motif}<pattern id="fans" width="184" height="126" patternUnits="userSpaceOnUse">${repeat(4,row=>repeat(3,col=>`<use href="#fan" x="${col*184-92*(row%2)}" y="${row*63}"/>`))}</pattern></defs><rect width="100%" height="100%" fill="url(#fans)"/></svg>`
   }
   const captions=['weight','fat'].map((key,i)=>`<div class="cr-metric"><div class="cr-digits">${digits(reading(key))}<sup>${i?'%':unit}</sup></div>
-      <span>${i?'Body fat':'Weight'}　${change(key)} ${i?'pts':unit}</span>${records(key)}</div>`).join('')
+      <span>${i?'Body fat':'Weight'}　${change(key)}${i?'%':' '+unit}</span>${records(key)}</div>`).join('')
   root.innerHTML=`<div class="craft">${chartHeader()}
     ${stitch?ribbon():deco?fans():''}
     <div class="cr-plot">${captions}</div>
@@ -46,13 +46,15 @@ window.craftView = (view,root,data,range,unit)=>{
   }
   for(const [k,key] of ['weight','fat'].entries()){
     const rows=data.map((r,i)=>({...r,i})).filter(r=>r[key]!=null)
-    const values=rows.map(r=>r[key]), low=Math.min(...values),high=Math.max(...values)
+    const [low,high]=valueRange(key)
     const color=k?'var(--cb)':'var(--ca)'
     const top = deco ? .44 : chalk ? .32 : .42
-    const pts=rows.map(r=>[10+datePosition(r.date)*(w-20),h*(top+k*(chalk?.15:.21)+(high-r[key])/(high-low)*(chalk?.18:.27))])
+    const place=r=>[10+datePosition(r.date)*(w-20),h*(top+k*(chalk?.15:.21)+(high-r[key])/(high-low)*(chalk?.18:.27))]
+    const pts=rows.map(place), target=place(goal)
     const path=deco?'M'+pts.join('L'):curve(pts)
     art+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="${chalk?3:2.5}" stroke-linecap="round" ${stitch?'stroke-dasharray="4 4"':''}/>`
     if(chalk)art+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1" transform="translate(1 -3)" opacity=".6"/>`
+    pins+=goalMark(`M${pts.at(-1)}L${target}`,target,color)
     pins+=pts.map(([x,y],i)=>`<g data-index="${rows[i].i}" transform="translate(${x} ${y})" style="color:${color}"><circle r="7" fill="transparent"/>${stitch?'<path d="M-3-3L3 3M3-3L-3 3" stroke="currentColor" stroke-width="2"/>':deco?'<rect x="-3" y="-3" width="6" height="6" transform="rotate(45)" fill="currentColor"/>':'<circle r="3.6" fill="currentColor"/>'}${i===rows.length-1?'<circle r="9" stroke="currentColor" fill="none"/>':''}</g>`).join('')
   }
   plot.insertAdjacentHTML('afterbegin',`<svg class="cr-chart" width="${w}" height="${h}">${art}${pins}</svg>`)

@@ -19,13 +19,15 @@ const ids = Object.keys(themes)
 const formatDate = date => date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
 const periods = ['6M','1Y','All']
 const historyRows = window.checkins.map(([date,kg,fat])=>({date:new Date(date+'T12:00:00'),kg,fat}))
+const goal = {...window.goal,date:new Date(window.goal.date+'T12:00:00')}
+const goalPending = goal.date>historyRows.at(-1).date
 const storageKey = 'progress.preferences'
 function preferences(){
   try { return JSON.parse(localStorage.getItem(storageKey)) || {} }
   catch { return {} }
 }
 const saved = preferences()
-let theme = ids.includes(saved.theme) ? saved.theme : 'print'
+let theme = ids.includes(saved.theme) ? saved.theme : 'cityscape'
 let unit = saved.unit==='kg' ? 'kg' : 'lb'
 let range = periods.includes(saved.range) ? saved.range : 'All'
 let daily = !!saved.daily
@@ -48,18 +50,36 @@ if(daily && saved.today!==today){
 let data, selected, allRows
 function loadRange(){
   allRows=historyRows.map(row=>({...row,weight:unit==='kg'?row.kg:row.kg/0.45359237}))
+  goal.weight=unit==='kg'?goal.kg:goal.kg/0.45359237
   const start=new Date(allRows.at(-1).date)
   start.setMonth(start.getMonth()-(range==='6M'?6:12))
   data=range==='All'?allRows:allRows.filter(row=>row.date>=start)
   if(!data.some(row=>row.date===selected)) selected=data.at(-1).date
 }
+// The goal sits one step after the latest check-in.
+function selectableRows(){
+  return goalPending?[...data,goal]:data
+}
+function axisEnd(){
+  return selectableRows().at(-1).date
+}
 function datePosition(date){
-  return (date-data[0].date)/(data.at(-1).date-data[0].date)
+  return (date-data[0].date)/(axisEnd()-data[0].date)
+}
+function valueRange(key){
+  const values=selectableRows().map(row=>row[key]).filter(value=>value!==null)
+  return [Math.min(...values),Math.max(...values)]
+}
+function goalMark(path,[x,y],color,{shape='<circle r="5"/>',halo='transparent'}={}){
+  if(!goalPending) return ''
+  return `<path d="${path}" fill="none" stroke="${halo}" stroke-width="5"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="5 5"/>
+    <g data-index="${data.length}" transform="translate(${x} ${y})" fill="${halo}" stroke="${color}" stroke-width="2">${shape}</g>`
 }
 function timeTicks(){
   const count = innerWidth<480?2:innerWidth<900?4:6
   const start = data[0].date.getTime()
-  const span = data.at(-1).date-start
+  const span = axisEnd()-start
   return Array.from({length:count+1},(_,i)=>{
     const date=new Date(start+span*i/count)
     const options=range==='All'?{month:'short',year:'numeric'}:{month:'short',day:'numeric'}
@@ -67,7 +87,10 @@ function timeTicks(){
   })
 }
 function currentIndex(){
-  return data.findIndex(row=>row.date===selected)
+  return selectableRows().findIndex(row=>row.date===selected)
+}
+function currentRow(){
+  return selectableRows()[currentIndex()]
 }
 function interpolate(row,key){
   const before=allRows.findLast(other=>other.date<row.date&&other[key]!==null)
@@ -81,10 +104,10 @@ function formatReading(row,key){
   return estimate===null?'—':'~'+estimate.toFixed(1)
 }
 function reading(key){
-  return formatReading(data[currentIndex()],key)
+  return formatReading(currentRow(),key)
 }
 function change(key){
-  const row=data[currentIndex()], first=data[0]
+  const row=currentRow(), first=data[0]
   const value=row[key]??interpolate(row,key)
   const start=first[key]??interpolate(first,key)
   if(value===null||start===null) return '—'
@@ -105,8 +128,8 @@ function chartHeader(){
   const i=currentIndex()
   return `<header class="chart-header">
     <button data-step="-1" aria-label="Previous check-in" ${i===0?'disabled':''}>‹</button>
-    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${formatDate(selected)}</button>
-    <button data-step="1" aria-label="Next check-in" ${i===data.length-1?'disabled':''}>›</button>
+    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${selected===goal.date?'Goal · ':''}${formatDate(selected)}</button>
+    <button data-step="1" aria-label="Next check-in" ${i===selectableRows().length-1?'disabled':''}>›</button>
     <button class="configure" aria-label="Chart settings" aria-haspopup="dialog">
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
         <path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h4m5 0h9"/>
@@ -130,7 +153,7 @@ function render(){
   })
 }
 function select(index){
-  const row=data[index]
+  const row=selectableRows()[index]
   if(!row || row.date===selected) return
   selected=row.date
   render()
@@ -154,6 +177,17 @@ function nearest(e){
   }
   return {best,distance}
 }
+let beforeGoal=null
+function previewGoal(){
+  tip.hidden=true
+  if(selected===goal.date) return
+  beforeGoal=selected
+  select(data.length)
+}
+function endGoalPreview(){
+  if(beforeGoal && selected===goal.date) select(data.findIndex(row=>row.date===beforeGoal))
+  beforeGoal=null
+}
 let drag
 function scrub(e){
   if(theme==='orbit') return select(nearest(e).best.i)
@@ -173,6 +207,7 @@ function lockScroll(e){
 }
 app.addEventListener('touchmove',lockScroll,{passive:false})
 app.onpointerdown=e=>{
+  beforeGoal=null
   if(!e.isPrimary||e.button!==0||e.target.closest('header')) return
   const {best,distance}=nearest(e)
   if(!best) return
@@ -189,6 +224,8 @@ app.onpointermove=e=>{
   if(drag && app.hasPointerCapture(e.pointerId)) return scrub(e)
   if(e.pointerType!=='mouse') return
   const {best,distance}=nearest(e)
+  if(distance<=18 && best.i===data.length) return previewGoal()
+  endGoalPreview()
   tip.hidden=distance>18
   if(tip.hidden) return
   const row=data[best.i]
@@ -201,7 +238,10 @@ app.onlostpointercapture=()=>{
   drag=null
   touchOrigin=null
 }
-app.onpointerleave=()=>tip.hidden=true
+app.onpointerleave=()=>{
+  tip.hidden=true
+  endGoalPreview()
+}
 window.onkeydown=e=>{
   if(settings.open) return
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){

@@ -3,7 +3,7 @@ window.atelierView=(view,root,data,range,unit)=>{
   const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
   const measures=['weight','fat']
   const metrics=measures.map((key,i)=>`<section><strong>${reading(key)}<sup>${i?'%':unit}</sup></strong>
-      <span>${i?'Body fat':'Weight'}　${change(key)} ${i?'pts':unit}</span>${records(key)}</section>`).join('')
+      <span>${i?'Body fat':'Weight'}　${change(key)}${i?'%':' '+unit}</span>${records(key)}</section>`).join('')
   root.innerHTML=`<div class="at">
     ${chartHeader()}
     <article>${metrics}</article>
@@ -51,17 +51,18 @@ window.atelierView=(view,root,data,range,unit)=>{
     burst(w*(mobile?.52:.64),h*.19,-6,'var(--yellow)')+burst(w*(mobile?.47:.34),h*.81,5,'var(--sky)')
   let paths='',nodes=''
   measures.forEach((key,k)=>{
-    const values=data.map(row=>row[key]).filter(v=>v!==null)
-    const max=Math.max(...values), min=Math.min(...values)
+    const [min,max]=valueRange(key)
     const color=pond?(k?'var(--teal)':'var(--pink)'):(k?'#145d79':'#b12b5c')
-    const points=[]
+    const place=row=>[padding+datePosition(row.date)*(w-2*padding),h*(.315+.17*k+.19*(max-row[key])/(max-min||1))]
+    const points=[], target=place(goal)
     data.forEach((row,i)=>{
       if(row[key]===null)return
-      const x=padding+datePosition(row.date)*(w-2*padding),y=h*(.315+.17*k+.19*(max-row[key])/(max-min||1))
+      const [x,y]=place(row)
       points.push([x,y])
       nodes+=`<g data-index="${i}" transform="translate(${x} ${y})" stroke="${color}"><circle r="6" fill="transparent" stroke="none"/><circle r="${i===data.length-1?6:mobile?2:3.3}" stroke-width="2" fill="${pond?'#16293e':'#fff5d9'}"/></g>`
     })
     const line=curve(points,!pond)
+    paths+=goalMark(`M${points.at(-1)}L${target}`,target,color)
     paths+=`<path d="${line}" stroke="${pond?'#192939':'#fff7df'}" stroke-width="${pond?4:9}"/><path d="${line}" stroke="${color}" stroke-width="${pond?2:4}"/>`
   })
   plot.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${h}" fill="none">${art}${paths}${nodes}</svg>`)

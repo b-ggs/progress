@@ -19,7 +19,7 @@ window.spaceView = (view, root, rows, range, unit) => {
   const readings = keys.map((key,k)=>{
     const value = reading(key)
     return `<div class="sp-reading sp-${key}" style="color:${colors[k]}">
-      <span>${k?'Body fat':'Weight'}　${change(key)} ${k?'pts':unit}</span>
+      <span>${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>
       <strong>${orbit||tape?value:pixel(value)}<small>${value==='—'?'':k?'%':unit}</small></strong>
       ${records(key)}
     </div>`
@@ -29,7 +29,7 @@ window.spaceView = (view, root, rows, range, unit) => {
   root.innerHTML = `<section class="sp">
     ${chartHeader()}
     <div class="sp-body">${readings}${cassette}<div class="sp-chart"></div></div>
-    ${orbit?`<div class="sp-dates">${format(rows[0].date)} → ${format(rows.at(-1).date)}</div>`:''}
+    ${orbit?`<div class="sp-dates">${format(rows[0].date)} → ${format(axisEnd())}</div>`:''}
   </section>`
   const chart = root.querySelector('.sp-chart')
   const w = chart.clientWidth, h = chart.clientHeight
@@ -59,21 +59,25 @@ window.spaceView = (view, root, rows, range, unit) => {
   }
   let nodes = ''
   keys.forEach((key,k)=>{
-    const values = rows.map(row=>row[key]).filter(v=>v!==null)
-    const min = Math.min(...values), span = Math.max(...values)-min||1
-    let path = '', last
+    const [min,max] = valueRange(key), span = max-min||1
+    const place = row => ({t:datePosition(row.date),v:(row[key]-min)/span})
+    const point = ({t,v}) => orbit ? polar(t,.72-.34*k+.22*v) : [pad+(w-2*pad)*t,(h-28)*(.49+.46*k-.43*v)]
+    const arc = (from,to) => {
+      const n = Math.ceil((to.t-from.t)*160)
+      return repeat(n,j=>`L${point({t:from.t+(to.t-from.t)*(j+1)/n,v:from.v+(to.v-from.v)*(j+1)/n})}`)
+    }
+    let path = '', last, checkins = ''
     rows.forEach((row,i)=>{
       if(row[key]===null) return
-      const t = datePosition(row.date), v = (row[key]-min)/span
-      const p = orbit ? polar(t,.72-.34*k+.22*v) : [pad+(w-2*pad)*t,(h-28)*(.49+.46*k-.43*v)]
+      const position = place(row), p = point(position)
       if(!last) path = 'M'+p
-      else if(orbit) {
-        const n = Math.ceil((t-last.t)*160)
-        path += repeat(n,j=>`L${polar(last.t+(t-last.t)*(j+1)/n,.72-.34*k+.22*(last.v+(v-last.v)*(j+1)/n))}`)
-      } else path += tape?' L'+p:` H${p[0]} V${p[1]}`
-      last = {t,v}
-      nodes += `<g data-index="${i}" transform="translate(${p})" style="color:${colors[k]}"><circle r="7" fill="transparent"/><circle r="${i===rows.length-1?6:phone?2:3.5}" stroke="currentColor" stroke-width="1.6" fill="${i===rows.length-1?'currentColor':tape?'#f6e9ee':'var(--crust)'}"/></g>`
+      else if(orbit) path += arc(last,position)
+      else path += tape?' L'+p:` H${p[0]} V${p[1]}`
+      last = position
+      checkins += `<g data-index="${i}" transform="translate(${p})" style="color:${colors[k]}"><circle r="7" fill="transparent"/><circle r="${i===rows.length-1?6:phone?2:3.5}" stroke="currentColor" stroke-width="1.6" fill="${i===rows.length-1?'currentColor':tape?'#f6e9ee':'var(--crust)'}"/></g>`
     })
+    const target = place(goal)
+    nodes += goalMark(`M${point(last)}${orbit?arc(last,target):'L'+point(target)}`,point(target),colors[k])+checkins
     svg += `<path d="${path}" stroke="${colors[k]}" fill="none" stroke-width="${orbit?1.7:tape?3:4}"/>`
   })
   chart.innerHTML = `<svg width="${w}" height="${h}">${svg}${nodes}</svg>`

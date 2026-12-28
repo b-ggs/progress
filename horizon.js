@@ -24,11 +24,11 @@ function transitionHorizon(canvas,city,target){
 window.horizonView = (view,root,data,range,unit)=>{
   const weights=allRows.map(row=>row.kg)
   const high=Math.max(...weights), low=Math.min(...weights)
-  const light=high===low ? .5 : (high-data[currentIndex()].kg)/(high-low)
+  const light=high===low ? .5 : (high-currentRow().kg)/(high-low)
   const keys=['weight','fat']
   const readings=keys.map((key,k)=>`
     <section class="${key}">
-      <div>${k?'Body fat':'Weight'} <span>${change(key)} ${k?'pts':unit}</span></div>
+      <div>${k?'Body fat':'Weight'} <span>${change(key)}${k?'%':' '+unit}</span></div>
       <strong>${reading(key)}<small>${k?'%':unit}</small></strong>
       ${records(key)}
     </section>`).join('')
@@ -49,13 +49,15 @@ window.horizonView = (view,root,data,range,unit)=>{
   for(const [k,key] of keys.entries()){
     const rows=data.map((row,i)=>({i,date:row.date,value:row[key]})).filter(row=>row.value!==null)
     if(!rows.length) continue
-    const values=rows.map(row=>row.value)
-    const min=Math.min(...values),max=Math.max(...values)
-    const points=rows.map(row=>[
-      w*datePosition(row.date),
-      h*(k*.37+.63*(max-row.value)/(max-min||1))
-    ])
+    const [min,max]=valueRange(key)
+    const place=(date,value)=>[
+      w*datePosition(date),
+      h*(k*.37+.63*(max-value)/(max-min||1))
+    ]
+    const points=rows.map(row=>place(row.date,row.value))
+    const target=place(goal.date,goal[key])
     paths+=`<path class="${key}" d="${curve(points)}" fill="none" stroke="currentColor" stroke-width="2.5"/>`
+    nodes+=goalMark(`M${points.at(-1)}L${target}`,target,`var(--${key})`)
     nodes+=points.map(([x,y],i)=>`<g class="${key}" data-index="${rows[i].i}" transform="translate(${x} ${y})">
       <circle r="${data.length>30?2.5:4}" fill="currentColor"/>
     </g>`).join('')

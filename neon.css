@@ -140,6 +140,8 @@
 .timeline span:last-child {transform:translateX(-100%)}
 .dense .nv-series button {width:11px}
 .dense .nv-series button:before {width:5px;border-width:1.5px}
+.nv .nv-series .nv-goal:before {width:8px;border-width:2px}
+.nv .nv-series .nv-goal.picked:before {background:currentColor}
 @media(max-width:640px){
   .dense .nv-series button {width:7px}
   .dense .nv-series button:before {width:3px;border-width:1px}

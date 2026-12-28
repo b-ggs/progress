@@ -1,7 +1,7 @@
 window.weatherView=(view,root,data,range,unit)=>{
   const polar=view==='aurora', desert=view==='desert', phone=innerWidth<720
   const figures=['weight','fat'].map((key,k)=>`<section><strong>${reading(key)}<small>${k?'%':unit}</small></strong>
-      <span>${k?'Body fat':'Weight'}　${change(key)} ${k?'pts':unit}</span>${records(key)}</section>`).join('')
+      <span>${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>${records(key)}</section>`).join('')
   const backdrop=root.querySelector(".wx canvas")
   root.innerHTML=`<div class="wx"><canvas></canvas>
     ${chartHeader()}
@@ -117,11 +117,13 @@ window.weatherView=(view,root,data,range,unit)=>{
   let svg=''
   for(const [k,key] of ['weight','fat'].entries()){
     const ids=data.map((_,i)=>i).filter(i=>data[i][key]!==null)
-    const values=ids.map(i=>data[i][key]),high=Math.max(...values),span=high-Math.min(...values)
+    const [low,high]=valueRange(key),span=high-low
     const y0=polar?.055:desert?.34:.31
-    const points=ids.map((i,j)=>[pad+datePosition(data[i].date)*(w-2*pad),height*(y0+.185*k+.212*(high-values[j])/span)])
+    const place=row=>[pad+datePosition(row.date)*(w-2*pad),height*(y0+.185*k+.212*(high-row[key])/span)]
+    const points=ids.map(i=>place(data[i])), target=place(goal)
     const color=k?'var(--wxB)':'var(--wxA)'
     svg+=`<path d="${curve(points,desert)}" stroke="${color}" stroke-width="2.5" fill="none"/>`
+    svg+=goalMark(`M${points.at(-1)}L${target}`,target,color,desert?{halo:'var(--wxDot)'}:{})
     svg+=points.map(([x,y],j)=>`<g data-index="${ids[j]}" transform="translate(${x} ${y})"><circle r="7" fill="transparent"/><circle r="${j===ids.length-1?6:phone?2:3.4}" stroke="${color}" stroke-width="1.6" fill="${j===ids.length-1?color:'var(--wxDot)'}"/></g>`).join('')
   }
   area.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${height}">${svg}</svg>`)

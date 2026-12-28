@@ -1,6 +1,6 @@
 window.placesView = (view,root,data,range,unit)=>{
   const city=view==='skyline', snow=view==='snow', metro=view==='metro', small=innerWidth<720
-  const labels=['weight','fat'].map((key,k)=>`<section><span>${metro?`<b>${k?'F':'W'}</b>`:''}${k?'Body fat':'Weight'}　${change(key)} ${k?'pts':unit}</span>
+  const labels=['weight','fat'].map((key,k)=>`<section><span>${metro?`<b>${k?'F':'W'}</b>`:''}${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>
       <strong>${reading(key)}<small>${k?'%':unit}</small></strong>${records(key)}</section>`).join('')
   root.innerHTML=`<div class="places">
     ${chartHeader()}
@@ -59,8 +59,10 @@ window.placesView = (view,root,data,range,unit)=>{
   let lines='',pins=''
   for(const [k,key] of ['weight','fat'].entries()){
     const rows=data.map((row,i)=>({i,v:row[key],x:pad+(w-pad*2)*datePosition(row.date)})).filter(p=>p.v!==null)
-    const values=rows.map(p=>p.v),lo=Math.min(...values),hi=Math.max(...values)
-    const points=rows.map(p=>[p.x,h*((small?.39:.365)+k*(metro?.24:.23)+(.235*(hi-p.v)/(hi-lo||1)))])
+    const [lo,hi]=valueRange(key)
+    const y=v=>h*((small?.39:.365)+k*(metro?.24:.23)+(.235*(hi-v)/(hi-lo||1)))
+    const points=rows.map(p=>[p.x,y(p.v)])
+    const target=[pad+(w-pad*2)*datePosition(goal.date),y(goal[key])]
     const color=k?'var(--p2)':'var(--p1)'
     let d='M'+points[0]
     points.slice(1).forEach(([x,y],j)=>{
@@ -68,8 +70,10 @@ window.placesView = (view,root,data,range,unit)=>{
       const diag=Math.min(Math.abs(y-oldY),x-oldX)
       d+=metro?`H${x-diag}L${x} ${oldY+Math.sign(y-oldY)*diag}V${y}`:`L${x} ${y}`
     })
+    const halo=city?'#251933':snow?'#fff9f4':'#ffeefa'
     const sw=metro?(small?6:10):3
-    lines+=`<path d="${d}" stroke="${city?'#251933':snow?'#fff9f4':'#ffeefa'}" stroke-width="${sw+3}" fill="none"/><path d="${d}" stroke="${color}" stroke-width="${sw}" fill="none"/>`
+    lines+=`<path d="${d}" stroke="${halo}" stroke-width="${sw+3}" fill="none"/><path d="${d}" stroke="${color}" stroke-width="${sw}" fill="none"/>`
+    pins+=goalMark(`M${points.at(-1)}L${target}`,target,color,{halo})
     pins+=points.map(([x,y],j)=>`<circle data-index="${rows[j].i}" cx="${x}" cy="${y}" r="${j===rows.length-1?8:small?2:metro?5:3.6}" fill="${city?'#2c213b':'#fff6fc'}" stroke="${color}" stroke-width="2"/>`).join('')
   }
   area.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${h}">${city?skyline():snow?winter():transit()}<g stroke-linejoin="round">${lines}</g>${pins}</svg>`)
