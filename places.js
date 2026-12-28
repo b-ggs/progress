@@ -71,15 +71,15 @@ window.placesView = (view,root,data,range,unit)=>{
   const windows=area.querySelectorAll('.window')
   const bands=Array.from(clouds.children)
   let lastTick
-  animateTheme(area,(t,p)=>{
+  animateTheme(area,(t,p,changed)=>{
     const tick=Math.floor(t*5)
-    if(lastTick===undefined){
+    if(changed){
       moon.setAttribute('cy',h*(.583-.145*p))
       clouds.style.opacity=.62-.39*p
     }
-    if(tick!==lastTick){
+    if(changed || tick!==lastTick){
       // Stagger changes so only a few windows switch at a time.
-      const step=lastTick===undefined?1:79
+      const step=changed?1:79
       for(let i=tick%step;i<windows.length;i+=step){
         const cycle=Math.floor((tick+78-i%79)/79)
         const value=Math.sin(i*16.78+cycle*87.34)*6437

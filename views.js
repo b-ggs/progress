@@ -20,16 +20,12 @@ function curve(points,angular,samples){
 let afterglowStart
 function drawView(view,app,data,range,unit){
   if(!app.querySelector('.waves')) afterglowStart=performance.now()
-  const progress=weightProgress()
-  const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${progress*100}%)`
   const mobile=innerWidth<700
   const readings=['weight','fat'].map((key,k)=>`
     <div class="reading r${k}"><div class="value">${reading(key)}<sup>${k?'%':unit}</sup></div>
     <div class="caption">${k?'Body fat':'Weight'} <span>${change(key)}${k?'%':' '+unit}</span></div>
     ${records(key)}</div>`).join('')
-  app.innerHTML=`<section class="study" style="
-    --paper:${ink('#202125','#2b152e')};--type:${ink('#d4d4d4','#ffe1ec')};
-    --a:${ink('#ccc5c6','#ffaccd')};--b:${ink('#acc1c2','#75efeb')}">${chartHeader()}
+  app.innerHTML=`<section class="study">${chartHeader()}
     <div class="plot">${readings}</div><div class="months"></div></section>`
   const plot=app.querySelector('.plot')
   const w=plot.clientWidth,h=plot.clientHeight
@@ -56,10 +52,10 @@ function drawView(view,app,data,range,unit){
       <circle class="point" r="${data.length>30?(mobile?1.9:3):4}" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/></g>`).join('')
   }
   plot.insertAdjacentHTML('afterbegin',`<canvas class="waves" aria-hidden="true"></canvas><svg class="lines" width="${w}" height="${h}">${paths}${nodes}</svg>`)
-  drawWaves(plot,w,h,bands,[ink('#998e94','#ff4c94'),ink('#819294','#19ded7')])
+  drawWaves(plot,w,h,bands)
 }
 
-function drawWaves(plot,w,h,bands,colors){
+function drawWaves(plot,w,h,bands){
   const canvas=plot.querySelector('.waves')
   const scale=Math.min(devicePixelRatio,2)
   canvas.width=w*scale
@@ -69,9 +65,18 @@ function drawWaves(plot,w,h,bands,colors){
   ctx.globalAlpha=.65
   ctx.lineWidth=.85
 
-  function paint(now){
-    if(!canvas.isConnected) return
-    const age=reducedMotion.matches?0:Math.max(0,(now-afterglowStart)/1000)
+  const style=plot.parentElement.style
+  let colors
+  transitionProgress(canvas,(time,progress,changed)=>{
+    if(changed){
+      const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${progress*100}%)`
+      style.setProperty('--paper',ink('#202125','#2b152e'))
+      style.setProperty('--type',ink('#d4d4d4','#ffe1ec'))
+      style.setProperty('--a',ink('#ccc5c6','#ffaccd'))
+      style.setProperty('--b',ink('#acc1c2','#75efeb'))
+      colors=[ink('#998e94','#ff4c94'),ink('#819294','#19ded7')]
+    }
+    const age=Math.max(0,time-afterglowStart/1000)
     const burst=reducedMotion.matches?0:Math.exp(-1.14*age)
     const phase=.62*age+8*(1-burst)
     ctx.clearRect(0,0,w,h)
@@ -93,7 +98,5 @@ function drawWaves(plot,w,h,bands,colors){
         ctx.stroke()
       }
     })
-    if(!reducedMotion.matches) requestAnimationFrame(paint)
-  }
-  paint(performance.now())
+  })
 }

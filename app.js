@@ -97,15 +97,30 @@ function weightProgress(){
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 reducedMotion.addEventListener('change',render)
-function animateTheme(element,paint){
-  const progress=weightProgress()
-  app.firstElementChild.style.filter=`saturate(${.09+1.04*progress}) brightness(${.81+.21*progress})`
+// Keep the displayed progress across chart rebuilds, including rapid hover changes.
+let displayedProgress,progressTime
+function transitionProgress(element,paint){
+  const target=weightProgress()
+  if(displayedProgress===undefined || reducedMotion.matches) displayedProgress=target
+  let previous
   function frame(now){
     if(!element.isConnected) return
-    paint(now/1000,progress)
+    const elapsed=Math.max(0,Math.min(32,now-(progressTime??now)))
+    progressTime=now
+    const remaining=(target-displayedProgress)*Math.exp(-elapsed/180)
+    displayedProgress=Math.abs(remaining)<.001?target:target-remaining
+    paint(reducedMotion.matches?0:now/1000,displayedProgress,previous!==displayedProgress)
+    previous=displayedProgress
     if(!reducedMotion.matches) requestAnimationFrame(frame)
   }
-  frame(reducedMotion.matches?0:performance.now())
+  frame(progressTime??performance.now())
+}
+function animateTheme(element,paint){
+  const scene=app.firstElementChild
+  transitionProgress(element,(time,progress,changed)=>{
+    if(changed) scene.style.filter=`saturate(${.09+1.04*progress}) brightness(${.81+.21*progress})`
+    paint(time,progress,changed)
+  })
 }
 function interpolate(row,key){
   const before=allRows.findLast(other=>other.date<row.date&&other[key]!==null)
@@ -162,6 +177,10 @@ function markPicked(node){
 let positions=[]
 function render(){
   const refocus=document.activeElement.matches('.configure')
+  if(!app.classList.contains(theme)){
+    displayedProgress=undefined
+    progressTime=undefined
+  }
   app.className=theme+(theme==='neon'?' plum':'')
   const draw=themes[theme][1]
   if(draw===renderNeon) draw(app,data,range,unit)
