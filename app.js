@@ -2,7 +2,7 @@ const app = document.querySelector('#app')
 const tip = document.querySelector('#tip')
 const settings = document.querySelector('#settings')
 const themes = {
-  print:['Afterglow',drawView], neon:['Night Run',renderNeon],
+  afterglow:['Afterglow',drawView], neon:['Night Run',renderNeon],
   moire:['Forma',posterView],
   skyline:['Night Shift',placesView],
   strata:['Strata',prismView],
@@ -11,7 +11,7 @@ const themes = {
   halo:['Halo Works',horizonView], barefoot:['Barefoot',horizonView],
   cloudbreak:['Cloudbreak',horizonView], flyway:['Flyway',horizonView]
 }
-const ids = Object.keys(themes)
+const ids = Object.keys(themes).sort((a,b)=>themes[a][0].localeCompare(themes[b][0]))
 const formatDate = date => date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
 const periods = ['6M','1Y','All']
 const historyRows = window.checkins.map(([date,kg,fat])=>({date:new Date(date+'T12:00:00'),kg,fat}))
@@ -23,23 +23,23 @@ function preferences(){
   catch { return {} }
 }
 const saved = preferences()
-let theme = ids.includes(saved.theme) ? saved.theme : 'cityscape'
 let unit = saved.unit==='kg' ? 'kg' : 'lb'
 let range = periods.includes(saved.range) ? saved.range : 'All'
 let daily = !!saved.daily
-const favorites = new Set(saved.favorites?.filter(id=>ids.includes(id)))
+let defaultTheme = ids.includes(saved.defaultTheme) ? saved.defaultTheme : null
+let theme = ids.includes(saved.theme) ? saved.theme : 'cityscape'
+if(defaultTheme && !daily) theme=defaultTheme
 const today = new Date().toDateString()
 function save(){
-  try { localStorage.setItem(storageKey, JSON.stringify({theme,unit,range,daily,today,favorites:[...favorites]})) }
+  try { localStorage.setItem(storageKey, JSON.stringify({theme,defaultTheme,unit,range,daily,today})) }
   catch { /* Browsing with storage disabled still works for this visit. */ }
 }
-function shuffle(){
-  const pool = favorites.size>1 ? [...favorites] : ids
-  const choices = pool.filter(id=>id!==theme)
+function randomTheme(){
+  const choices = ids.filter(id=>id!==theme)
   return choices[Math.floor(Math.random()*choices.length)]
 }
 if(daily && saved.today!==today){
-  theme=shuffle()
+  theme=randomTheme()
   save()
 }
 
@@ -297,21 +297,19 @@ document.fonts.ready.then(render)
 function openSettings(){
   tip.hidden=true
   const original={theme,range,unit,selected}
-  let onlyFavorites=false
-  const stars=new Set(favorites)
+  let starred=defaultTheme
   function options(label,name,values,active){
     return `<fieldset><legend>${label}</legend><div>${Object.entries(values).map(([key,text])=>
       `<label><input type="radio" name="${name}" value="${key}" ${key===active?'checked':''}>${text}</label>`
     ).join('')}</div></fieldset>`
   }
   settings.innerHTML=`<form>
-    <header><h2 id="settings-title">Chart settings</h2><button class="close" type="button" aria-label="Close settings">×</button></header>
+    <header><h2 id="settings-title">Chart settings</h2><button class="close" aria-label="Close settings">×</button></header>
     <div class="options">
       ${options('Date range','period',{'6M':'6 months','1Y':'1 year',All:'All time'},range)}
       ${options('Weight unit','weight',{lb:'Pounds',kg:'Kilograms'},unit)}
     </div>
     <div class="theme-tools"><h3>Theme</h3>
-      <button type="button" class="favorites" aria-pressed="false">Favorites</button>
       <button type="button" class="random">Shuffle</button>
     </div>
     <div class="previews"></div>
@@ -322,21 +320,18 @@ function openSettings(){
   document.fonts.forEach(font=>font.load())
   const form=settings.querySelector('form')
   const list=settings.querySelector('.previews')
-  const filter=settings.querySelector('.favorites')
   function update(){
-    filter.setAttribute('aria-pressed',onlyFavorites)
-    filter.disabled=!stars.size
     for(const card of list.children){
-      const id=card.dataset.id
-      card.hidden=onlyFavorites&&!stars.has(id)
-      card.firstElementChild.setAttribute('aria-pressed',id===theme)
-      card.lastElementChild.setAttribute('aria-pressed',stars.has(id))
-      card.lastElementChild.textContent=stars.has(id)?'★':'☆'
+      const {id}=card.dataset
+      const [previewButton,star]=card.children
+      previewButton.setAttribute('aria-pressed',id===theme)
+      star.setAttribute('aria-pressed',id===starred)
+      star.textContent=id===starred?'★':'☆'
     }
   }
-  list.innerHTML=[theme,...ids.filter(id=>id!==theme)].map(id=>
+  list.innerHTML=ids.map(id=>
     `<div data-id="${id}"><button class="preview" type="button"><img alt="" loading="lazy" src="previews/${id}.webp">${themes[id][0]}</button>
-    <button type="button" class="star" aria-label="Favorite ${themes[id][0]}"></button></div>`
+    <button type="button" class="star" title="Default theme" aria-label="Use ${themes[id][0]} as the default theme"></button></div>`
   ).join('')
   function preview(id){
     const values=new FormData(form)
@@ -347,26 +342,26 @@ function openSettings(){
   list.onclick=e=>{
     const button=e.target.closest('button')
     if(!button) return
-    const id=button.parentElement.dataset.id
+    const {id}=button.parentElement.dataset
     if(button.classList.contains('star')){
-      if(stars.has(id)) stars.delete(id)
-      else stars.add(id)
-      if(!stars.size) onlyFavorites=false
+      starred=starred===id?null:id
       update()
     }else preview(id)
   }
-  filter.onclick=()=>{onlyFavorites=!onlyFavorites;update()}
   settings.querySelector('.random').onclick=()=>{
-    const choices=(onlyFavorites?[...stars]:ids).filter(id=>id!==theme)
-    preview(choices[Math.floor(Math.random()*choices.length)]||theme)
+    const cards=[...list.children]
+    for(let i=cards.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1))
+      ;[cards[i],cards[j]]=[cards[j],cards[i]]
+    }
+    list.append(...cards)
+    preview(randomTheme())
     list.querySelector('.preview[aria-pressed=true]').scrollIntoView({block:'center'})
   }
-  settings.querySelector('.close').onclick=()=>settings.close()
   form.onsubmit=e=>{
     e.preventDefault()
     daily=new FormData(form).has('daily')
-    favorites.clear()
-    stars.forEach(id=>favorites.add(id))
+    defaultTheme=starred
     save()
     settings.close('done')
   }

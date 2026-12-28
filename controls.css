@@ -57,6 +57,7 @@ body:has(#settings[open]) #app::after{opacity:.35}
 .preview img{width:100%;display:block;border-radius:9px;aspect-ratio:1.6;margin-bottom:10px}
 .preview[aria-pressed=true]{outline:2px solid var(--pink)}
 #settings .star{position:absolute;right:1px;bottom:0;font-size:22px;color:var(--yellow)}
+#settings .star[aria-pressed=false]{opacity:.35}
 #settings footer label{display:flex;align-items:center;gap:6px}
 #settings footer input{width:18px;height:18px;accent-color:var(--pink)}
 @media(max-width:699px){
