@@ -9,6 +9,6 @@ A static, browser-based weight and body fat chart. Open `index.html` in a browse
 
 ## Data
 
-`checkins.js` contains public measurements in chronological order. Each row holds a local calendar date, weight in kilograms, and body fat percentage. Use `null` for unrecorded body fat. Theme previews are static snapshots. Browser preferences stay in local storage.
+`checkins.js` contains public measurements in chronological order. Each row holds a local calendar date, weight in kilograms, and body fat percentage. Use `null` for unrecorded body fat; the chart shows a value interpolated by date between the neighboring readings, marked with `~`. Theme previews are static snapshots. Browser preferences stay in local storage.
 
 GitHub Pages publishes the root of the main branch. All site assets, including the font files and their licenses, are local.

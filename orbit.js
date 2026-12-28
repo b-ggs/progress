@@ -11,6 +11,7 @@ window.spaceView = (view, root, rows, range, unit) => {
     const glyphs = ['7555557','2622227','7117447','7117117','5557111','7447117','7447557','7111222','7557557','7557117']
     return `<svg aria-label="${value}" viewBox="0 0 ${4*value.length-3} 7" fill="currentColor">${[...value].map((char,i)=>{
       if(char==='—') return `<rect x="${i*4}" y="3" width="3" height="1"/>`
+      if(char==='~') return '<path d="M.5 2.5h1v1h-1zM2.5 2.5h.5v1h-.5zM0 3.5h.5v1H0zM1.5 3.5h1v1h-1z"/>'
       if(char==='.') return `<rect x="${i*4}" y="6" width="1" height="1"/>`
       return repeat(21,j=>Number(glyphs[char][Math.floor(j/3)]) & (4>>(j%3)) ? `<rect x="${i*4+j%3-(i>value.length-2?2:0)}" y="${Math.floor(j/3)}" width="1.01" height="1.01"/>`:'')
     }).join('')}</svg>`

@@ -7,11 +7,11 @@ window.craftView = (view,root,data,range,unit)=>{
     if(deco) return value
     const letters=['M29 7C13-4 3 21 4 43S14 74 27 60S45 4 28 6','M8 25L30 5L19 66M4 67L34 65','M5 22Q14 1 27 6C51 15 16 49 3 66L38 62','M7 15C29-4 51 13 20 33C50 29 34 77 3 62','M30 4L3 45L39 42M31 20L25 68','M39 5L13 7L7 34Q40 14 34 48Q26 77 2 61','M38 8C15-5-6 60 13 65C34 73 46 17 7 38','M5 10L38 6Q20 38 13 68M9 33L35 30','M18 33C48 12 32 0 18 8C-12 26 51 40 27 61C8 77-10 53 18 33','M35 29C5 53-1 14 22 6C50-3 28 56 5 67']
     const bitmap=['6999996','2622227','691248f','e16119e','99f1111','f8e1196','688e996','f112244','6996996','6997116']
-    if(!Number.isFinite(+value)) return '<b>—</b>'
+    if(value==='—') return '<b>—</b>'
     const text=Array.from(value,(char,i)=>{
       const offset=i*(chalk?45:27)-(value.indexOf('.')<i?(chalk?28:17):0)
-      if(chalk) return `<path transform="translate(${offset} ${i%2?1:0})" d="${char==='.'?'M6 64l1 -2':letters[+char]}" stroke="currentColor" stroke-width="${char==='.'?8:4.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-      const bits=char==='.'?'0000008':bitmap[+char]
+      if(chalk) return `<path transform="translate(${offset} ${i%2?1:0})" d="${char==='.'?'M6 64l1 -2':char==='~'?'M5 41Q13 27 21 36T38 32':letters[+char]}" stroke="currentColor" stroke-width="${char==='.'?8:4.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      const bits=char==='.'?'0000008':char==='~'?'0005a00':bitmap[+char]
       return `<g transform="translate(${offset} 1)">${repeat(28,j=>{
         if(!(parseInt(bits[Math.floor(j/4)],16)&(8>>(j%4))))return ''
         return repeat(4,k=>`<use href="#small-x" x="${j%4*5+k%2*2.5}" y="${Math.floor(j/4)*5+Math.floor(k/2)*2.5}"/>`)

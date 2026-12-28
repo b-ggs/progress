@@ -68,13 +68,26 @@ function timeTicks(){
 function currentIndex(){
   return data.findIndex(row=>row.date===selected)
 }
+function interpolate(row,key){
+  const before=allRows.findLast(other=>other.date<row.date&&other[key]!==null)
+  const after=allRows.find(other=>other.date>row.date&&other[key]!==null)
+  if(!before||!after) return null
+  return before[key]+(after[key]-before[key])*(row.date-before.date)/(after.date-before.date)
+}
+function formatReading(row,key){
+  if(row[key]!==null) return row[key].toFixed(1)
+  const estimate=interpolate(row,key)
+  return estimate===null?'—':'~'+estimate.toFixed(1)
+}
 function reading(key){
-  return data[currentIndex()][key]?.toFixed(1) ?? '—'
+  return formatReading(data[currentIndex()],key)
 }
 function change(key){
-  const value=data[currentIndex()][key]
-  if(value===null) return '—'
-  const delta=value-data[0][key]
+  const row=data[currentIndex()], first=data[0]
+  const value=row[key]??interpolate(row,key)
+  const start=first[key]??interpolate(first,key)
+  if(value===null||start===null) return '—'
+  const delta=value-start
   return (delta<0?'−':delta>0?'+':'')+Math.abs(delta).toFixed(1)
 }
 function records(key){
@@ -149,11 +162,24 @@ function scrub(e){
   }
   select(closest.i)
 }
+let touchOrigin
+let horizontalDrag=false
+function lockScroll(e){
+  if(!touchOrigin || e.touches.length>1) return
+  const {clientX,clientY}=e.touches[0]
+  horizontalDrag ||= Math.abs(clientX-touchOrigin.x)>Math.abs(clientY-touchOrigin.y)
+  if(horizontalDrag && e.cancelable) e.preventDefault()
+}
+app.addEventListener('touchmove',lockScroll,{passive:false})
 app.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0||e.target.closest('header')) return
   const {best,distance}=nearest(e)
   if(!best) return
   drag=positions
+  touchOrigin={x:e.clientX,y:e.clientY}
+  horizontalDrag=false
+  // Rendering detaches the touched element, so its touchmove events stop bubbling to app.
+  e.target.addEventListener('touchmove',lockScroll,{passive:false})
   app.setPointerCapture(e.pointerId)
   if(distance<18) select(best.i)
   else scrub(e)
@@ -165,11 +191,15 @@ app.onpointermove=e=>{
   tip.hidden=distance>18
   if(tip.hidden) return
   const row=data[best.i]
-  tip.innerHTML=`<b>${formatDate(row.date)}</b><br>${row.weight.toFixed(1)} ${unit} · ${row.fat===null?'Body fat unrecorded':row.fat.toFixed(1)+'% body fat'}`
+  const fat=formatReading(row,'fat')
+  tip.innerHTML=`<b>${formatDate(row.date)}</b><br>${row.weight.toFixed(1)} ${unit} · ${fat==='—'?'Body fat unrecorded':fat+'% body fat'}`
   tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,e.clientX-tip.offsetWidth/2))+'px'
   tip.style.top=(e.clientY>100?e.clientY-tip.offsetHeight-14:e.clientY+14)+'px'
 }
-app.onlostpointercapture=()=>drag=null
+app.onlostpointercapture=()=>{
+  drag=null
+  touchOrigin=null
+}
 app.onpointerleave=()=>tip.hidden=true
 window.onkeydown=e=>{
   if(settings.open) return

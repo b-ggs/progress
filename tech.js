@@ -6,6 +6,7 @@ window.techView = (view, root, data, range, unit) => {
     const segments = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
     return value.split('').map(char=>{
       if(char==='.') return '<i class="tx-dot"></i>'
+      if(char==='~') return '<span>~</span>'
       const lit = char==='—' ? 'g' : segments[char]
       return `<span class="tx-digit">${[...'abcdefg'].map(segment=>`<i class="tx-${segment} ${lit.includes(segment)?'lit':''}"></i>`).join('')}</span>`
     }).join('')

@@ -42,6 +42,7 @@
 .oracle .prism section span{font-size:11px}
 .oracle .prism section strong,.strata .prism section strong{font-size:min(15vw,10vh)}
 .strata .prism section{top:8%;gap:10px}
+.strata .prism section strong{font-size:min(13vw,10vh)}
 .strata .prism section:last-child{left:56%}
 .strata .prism section span:first-child{font-size:14px}
 .prism footer{padding-bottom:28px}
