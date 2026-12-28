@@ -1,12 +1,12 @@
 .places{height:100dvh;min-height:570px;display:flex;flex-direction:column;overflow:hidden;background:#251933;color:var(--rosewater);--p1:var(--pink);--p2:var(--sky);font:14px Plex}
 .places section>span{display:flex;align-items:center;gap:12px}
 .places footer{display:flex;justify-content:space-between;gap:12px;padding:2.6vh 5.2vw}
-.places article{position:relative;flex:1;min-height:0}
+.places article{position:relative;flex:1;min-height:0;container-type:size}
 .places article svg{position:absolute;inset:0}
 .places circle[data-index]:is(:hover,:focus-visible){r:8px;fill:var(--yellow)}
-.places section{position:absolute;top:3%;left:5.2%;color:var(--p1);pointer-events:none}
+.places section{position:absolute;top:3%;left:5.2%;color:var(--p1);pointer-events:none;text-shadow:1px 1px 3px #251933,0 0 6px #251933}
 .places section:last-child{left:auto;right:5.2%;color:var(--p2)}
-.places section strong{display:block;font:normal min(13vw,20vh)/1.12 Anton;letter-spacing:-.025em}
+.places section strong{display:block;font:normal min(13vw,18cqh)/1.12 Anton;letter-spacing:-.025em}
 .places section>span{margin-bottom:8px}
 .places section small{font-size:.36em;vertical-align:top;margin-left:.16em}
 .skyline{--paper:#251933;--type:var(--rosewater);--active:var(--pink);--inverse:var(--ink)}
@@ -15,8 +15,8 @@
 .skyline .places strong{text-shadow:5px 6px #291430}
 @media(max-width:719px){
  .places{font-size:12px}
- .places section strong{font-size:min(17vw,14vh)}
+ .places section strong{font-size:min(14.7vw,18cqh)}
  .places section>span{font-size:11px;gap:4px}
- .places section:last-child{top:19%}
+ .places section{width:42%;white-space:nowrap}
  .places footer{padding-block:16px}
 }

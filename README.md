@@ -3,15 +3,16 @@
 A static, browser-based weight and body fat chart. Open `index.html` in a browser. No build or dependencies are required.
 
 - Drag the chart or use the left and right arrow keys to explore check-ins. Select the date or press Escape to return to the latest check-in.
-- Open settings to choose a date range, units, or one of 14 themes. Shift + left or right cycles through themes.
+- Open settings to choose a date range, units, or one of 12 themes. Shift + left or right cycles through themes.
 - Settings preview on the chart as you change them. Press Done to keep them, or close the dialog to go back.
 - Star themes to filter the picker. Daily rotation picks a different theme on the first visit each day, using favorites when there are at least two.
 - The downward and upward arrows below each reading mark the all-time low and high. Changes are relative to the start of the selected range.
-- In Cityscape and Alpine Valley, the sky brightens from night at your all-time highest weight to daylight at your lowest. Cherry Orchard goes from snow to full bloom and Lighthouse from a storm to calm seas. Halo Works brings a dark city back online as the rings rise and spin faster. Barefoot clears a storm over the beach, Cloudbreak reveals a sunrise above the clouds, and Flyway brings flocks of birds over a marsh at sunset. Turn on reduced motion to keep the scenes still.
+- Afterglow, Night Run, Forma, Night Shift, and Strata gain color as weight falls. Night Shift also lights up more windows, and the layers in Strata grow deeper.
+- In Cityscape and Alpine Valley, the sky brightens from night at your all-time highest weight to daylight at your lowest. Lighthouse goes from a storm to calm seas. Halo Works brings a dark city back online as the rings rise and spin faster. Barefoot clears a storm over the beach, Cloudbreak reveals a sunrise above the clouds, and Flyway brings flocks of birds over a marsh at sunset. Turn on reduced motion to keep the scenes still.
 
 ## Goal
 
-`window.goal` in `checkins.js` sets a target date, weight in kilograms, and body fat percentage. Every theme draws a dashed line from the latest check-in to it until a check-in reaches that date. Hover over the goal marker, or select it like a check-in, to show the target in the main readings.
+`window.goal` in `checkins.js` sets a target date, weight in kilograms, and body fat percentage. Until a check-in reaches that date, Strata extends each layer to the goal with a hollow outline. The other themes draw a dashed line from the latest check-in to the goal. Hover over the goal marker, or select it like a check-in, to show the target in the main readings.
 
 ## Data
 

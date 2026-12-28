@@ -11,10 +11,11 @@
 .poster button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
 .poster button:hover{outline:1px solid}
 .poster article{position:relative;flex:1;min-height:0}.poster article>svg{position:absolute;inset:0}
+.poster canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .poster section{position:absolute;top:6%;left:5%;color:var(--pink);display:flex;flex-direction:column;gap:14px;pointer-events:none}
 .poster section:last-child{left:auto;right:6%;color:var(--sky);text-align:right}
 .poster strong{font:250 min(14vw,23vh)/.9 Archivo;letter-spacing:-.085em}
-.poster sup{font-size:.37em;vertical-align:top;line-height:1.4;margin-left:.25em}
+.poster sup{letter-spacing:normal;font-size:.37em;vertical-align:top;line-height:1.4;margin-left:.25em}
 .poster footer div{justify-content:space-between;padding-bottom:2.5vh}
 .poster footer div+div{border-top:1px solid var(--border);padding-top:2.5vh}
 .poster circle:is(:hover,:focus){r:8px;fill:var(--yellow)}

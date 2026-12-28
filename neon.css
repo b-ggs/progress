@@ -44,13 +44,26 @@
   background: linear-gradient(#ffffff0a 1px,transparent 1px) 0 0 / 100% 10%,
               radial-gradient(#ffffff12 .7px,transparent .9px) center / 5px 5px;
 }
-.nv-grid i {width: 1px; background:#ffffff12}
-.nv-series {pointer-events:none}
+.nv-grid::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 11% 18% at var(--weight-x) 39%,color-mix(in srgb,var(--acid) var(--beam),transparent),transparent),
+    radial-gradient(ellipse 11% 18% at var(--fat-x) 56%,color-mix(in srgb,var(--cherry) var(--beam),transparent),transparent);
+}
+.nv-grid i {
+  width:1px;
+  background:linear-gradient(transparent 8%,
+    color-mix(in srgb,var(--acid) var(--weight-light),transparent) 36%,
+    color-mix(in srgb,var(--cherry) var(--fat-light),transparent) 64%,transparent 91%);
+}
+.nv-series {pointer-events:none; top:14%; height:66%}
 .nv-series svg {overflow:visible}
 .nv-weight {color:var(--acid)}
 .nv-fat {color:var(--cherry)}
-.nv-trace {stroke:currentColor; fill:none; stroke-width:1}
-.nv-trace:nth-of-type(2) {stroke-width:3; filter:drop-shadow(0 0 1px currentColor)}
+.nv-trace {stroke:currentColor; stroke-width:3; filter:drop-shadow(0 0 1px currentColor)}
+.nv-glow {filter:blur(.8px)}
 .nv-series button {
   position: absolute;
   width: min(38px, 7vw);
@@ -80,10 +93,10 @@
   display:flex;
   flex-direction:column;
   pointer-events:none;
-  font-size:min(23cqw,36cqh);
+  font-size:min(26cqw,17cqh);
 }
-.nv-reading.nv-weight {right:2%; top:5%; align-items:flex-end}
-.nv-reading.nv-fat {left:2%; bottom:5%}
+.nv-reading.nv-weight {right:2%; top:2%; align-items:flex-end}
+.nv-reading.nv-fat {left:2%; bottom:2%}
 .nv-digits {
   font: normal 1em/.76 Overdrive, sans-serif;
   letter-spacing:-.047em;
@@ -104,10 +117,10 @@
   gap:1em;
   font-size:clamp(11px,1.1vw,20px);
   letter-spacing:.13em;
-  margin: 0 .15em 1cqh 1em;
+  margin: 0 .15em .5cqh 1em;
 }
 .nv-fat .nv-label {margin-left:0}
-.nv-reading .records {font-size:clamp(11px,1.1vw,16px); margin-top:1cqh}
+.nv-reading .records {font-size:clamp(11px,1.1vw,16px); margin-top:.5cqh}
 .nv-weight .records {justify-content:flex-end}
 .nv-label span {border:1px solid; padding:.3em .55em;letter-spacing:0}
 .nv-axis span {position:absolute; top:calc(100% + 12px); transform:translateX(-50%);white-space:nowrap;color:var(--fog)}
@@ -118,7 +131,6 @@
 .nv-axis span:last-child {color:white}
 @media (max-width: 640px) {
   .nv {--edge:6vw; font-size:10px}
-  .nv-reading {font-size:min(36cqw,33cqh)}
   .nv-axis span {display:none}
   .nv-axis span:is(:first-child,:last-child), .nv-axis span:nth-child(4):nth-last-child(4),
   .nv-axis span:nth-child(7):nth-last-child(7), .nv-axis span:nth-child(14):nth-last-child(14) {display:block}

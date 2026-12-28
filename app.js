@@ -3,11 +3,11 @@ const tip = document.querySelector('#tip')
 const settings = document.querySelector('#settings')
 const themes = {
   print:['Afterglow',drawView], neon:['Night Run',renderNeon],
-  moire:['Forma',posterView], tide:['Undertow',artView],
+  moire:['Forma',posterView],
   skyline:['Night Shift',placesView],
   strata:['Strata',prismView],
   cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView],
-  orchard:['Cherry Orchard',horizonView], lighthouse:['Lighthouse',horizonView],
+  lighthouse:['Lighthouse',horizonView],
   halo:['Halo Works',horizonView], barefoot:['Barefoot',horizonView],
   cloudbreak:['Cloudbreak',horizonView], flyway:['Flyway',horizonView]
 }
@@ -88,6 +88,23 @@ function currentIndex(){
 function currentRow(){
   return selectableRows()[currentIndex()]
 }
+function weightProgress(){
+  const weights=allRows.map(row=>row.kg)
+  const high=Math.max(...weights),low=Math.min(...weights)
+  return high===low ? .5 : Math.max(0,Math.min(1,(high-currentRow().kg)/(high-low)))
+}
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+reducedMotion.addEventListener('change',render)
+function animateTheme(element,paint){
+  const progress=weightProgress()
+  app.firstElementChild.style.filter=`saturate(${.09+1.04*progress}) brightness(${.81+.21*progress})`
+  function frame(now){
+    if(!element.isConnected) return
+    paint(now/1000,progress)
+    if(!reducedMotion.matches) requestAnimationFrame(frame)
+  }
+  frame(reducedMotion.matches?0:performance.now())
+}
 function interpolate(row,key){
   const before=allRows.findLast(other=>other.date<row.date&&other[key]!==null)
   const after=allRows.find(other=>other.date>row.date&&other[key]!==null)
@@ -153,7 +170,7 @@ function render(){
 let fading=false
 let stale=false
 async function crossfade(){
-  if(!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return render()
+  if(!document.startViewTransition || reducedMotion.matches) return render()
   // Starting a transition cuts off the running one, so let it finish and then catch up.
   stale=true
   if(fading) return

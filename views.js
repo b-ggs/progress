@@ -20,9 +20,7 @@ function curve(points,angular,samples){
 let afterglowStart
 function drawView(view,app,data,range,unit){
   if(!app.querySelector('.waves')) afterglowStart=performance.now()
-  const weights=allRows.map(row=>row.kg)
-  const high=Math.max(...weights),low=Math.min(...weights)
-  const progress=Math.max(0,Math.min(1,(high-currentRow().kg)/(high-low || 1)))
+  const progress=weightProgress()
   const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${progress*100}%)`
   const mobile=innerWidth<700
   const readings=['weight','fat'].map((key,k)=>`
@@ -72,11 +70,10 @@ function drawWaves(plot,w,h,bands,colors){
   ctx.globalAlpha=.65
   ctx.lineWidth=.85
 
-  const motion=matchMedia('(prefers-reduced-motion: reduce)')
   function paint(now){
     if(!canvas.isConnected) return
-    const age=motion.matches?0:Math.max(0,(now-afterglowStart)/1000)
-    const burst=motion.matches?0:Math.exp(-1.14*age)
+    const age=reducedMotion.matches?0:Math.max(0,(now-afterglowStart)/1000)
+    const burst=reducedMotion.matches?0:Math.exp(-1.14*age)
     const phase=.62*age+8*(1-burst)
     ctx.clearRect(0,0,w,h)
     bands.forEach((points,k)=>{
@@ -97,7 +94,7 @@ function drawWaves(plot,w,h,bands,colors){
         ctx.stroke()
       }
     })
-    if(!motion.matches) requestAnimationFrame(paint)
+    if(!reducedMotion.matches) requestAnimationFrame(paint)
   }
   paint(performance.now())
 }

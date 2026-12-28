@@ -1,7 +1,6 @@
 const horizonScenes={
   cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.16,dawn:.36,moving:true},
   alpine:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,false,t,time),focus:.5,night:.16,dawn:.36,moving:true},
-  orchard:{backdrop:paintOrchard,paint:paintOrchardAir,focus:.5,moving:true},
   lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true},
   halo:{backdrop:paintHaloCity,paint:paintHalo,focus:.5,moving:true},
   barefoot:{paint:paintBarefoot,focus:.5,night:.34,moving:true},
@@ -40,14 +39,13 @@ function transitionHorizon(canvas,view,target){
   canvas.light ??= target
   // Keep the last frame time across new targets so fast scrubbing can't stall the scene.
   canvas.lastFrame ??= performance.now()
-  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const moving=scene.moving && !reducedMotion
+  const moving=scene.moving && !reducedMotion.matches
   function tick(now){
     if(!canvas.isConnected) return
     // Cap slow frames so a hitch doesn't show up as a jump in the scene.
     const elapsed=Math.min(32,Math.max(0,now-canvas.lastFrame))
     const remaining=(target-canvas.light)*Math.exp(-elapsed/150)
-    const settled=reducedMotion || Math.abs(remaining)<.002
+    const settled=reducedMotion.matches || Math.abs(remaining)<.002
     const running=moving || !settled
     canvas.light=settled?target:target-remaining
     canvas.lastFrame=running?now:null
@@ -61,9 +59,7 @@ function transitionHorizon(canvas,view,target){
 }
 
 window.horizonView = (view,root,data,range,unit)=>{
-  const weights=allRows.map(row=>row.kg)
-  const high=Math.max(...weights), low=Math.min(...weights)
-  const light=high===low ? .5 : (high-currentRow().kg)/(high-low)
+  const light=weightProgress()
   const keys=['weight','fat']
   const readings=keys.map((key,k)=>`
     <section class="${key}">

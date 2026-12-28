@@ -22,9 +22,19 @@ window.renderNeon = (root, data, range, unit) => {
             <stop stop-color="currentColor" stop-opacity=".19"/>
             <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
           </linearGradient>
+          <linearGradient id="pulse-${key}" class="nv-pulse" gradientUnits="userSpaceOnUse" x1="-24" x2="0">
+            <stop stop-color="currentColor" stop-opacity="0"/>
+            <stop offset=".8" stop-color="currentColor"/>
+            <stop offset=".96" stop-color="white"/>
+            <stop offset="1" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+          <path id="trace-${key}" d="${path}" fill="none" vector-effect="non-scaling-stroke"/>
         </defs>
         <path d="${path} V ${top + 40} H -10 Z" fill="url(#nv-${key})"/>
-        ${[0,1,2,3,4].map(i => `<path class="nv-trace" transform="translate(0 ${i*1.4})" opacity="${i ? .38 / i : 1}" d="${path}" vector-effect="non-scaling-stroke"/>`).join('')}
+        <use class="nv-trace" href="#trace-${key}"/>
+        ${[1,2,3,4].map(() => `<use class="nv-echo" href="#trace-${key}" stroke="currentColor"/>`).join('')}
+        <use class="nv-glow" href="#trace-${key}" stroke="url(#pulse-${key})" stroke-width="12"/>
+        <use href="#trace-${key}" stroke="url(#pulse-${key})" stroke-width="3"/>
         ${goalPending ? `<path d="M ${x(indices.at(-1))} ${y(values.length - 1)} L ${goalX} ${goalY}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>` : ''}
       </svg>
       ${goalPending ? `<button type="button" class="nv-goal" data-index="${data.length}" aria-label="View goal" style="left:${goalX}%;top:${goalY}%"></button>` : ''}
@@ -52,4 +62,37 @@ window.renderNeon = (root, data, range, unit) => {
       <div class="${historyRows?"timeline":"nv-axis"}">${historyRows?timeTicks().map(tick=>`<span style="left:${100*tick.position}%">${tick.label}</span>`).join(""):data.map((row,i) => `<span style="left:${x(i)}%">${dateText(row.date)}</span>`).join('')}</div>
     </div>
   </section>`;
+
+  const field = root.querySelector('.nv-field');
+  const grid = field.querySelector('.nv-grid');
+  const tracks = Array.from(field.querySelectorAll('.nv-series'), series => ({
+    pulse: series.querySelector('.nv-pulse'),
+    glow: series.querySelector('.nv-glow'),
+    echoes: series.querySelectorAll('.nv-echo')
+  }));
+  function intensity(x, pulse) {
+    const distance = (x - pulse + 2) / 6;
+    return `${6 + 51 * Math.exp(-distance * distance)}%`;
+  }
+  animateTheme(field, (time, progress) => {
+    const positions = tracks.map(({pulse, glow, echoes}, k) => {
+      const x = (time * 23 + 51 + 60 * k) % 124 - 4;
+      pulse.setAttribute('gradientTransform', `translate(${x} 0)`);
+      glow.style.opacity = .42 + .46 * progress;
+      echoes.forEach((echo, i) => {
+        const wave = Math.cos(time * 2.2 - i * .89 + k);
+        echo.setAttribute('y', (i + 1) * (1.55 + .45 * wave));
+        echo.setAttribute('opacity', (.33 + .21 * wave) / (1 + .65 * i));
+      });
+      return x;
+    });
+    grid.style.setProperty('--weight-x', `${positions[0] - 4}%`);
+    grid.style.setProperty('--fat-x', `${positions[1] - 4}%`);
+    grid.style.setProperty('--beam', `${9 + 14 * progress}%`);
+    for (let i = 0; i < grid.children.length; i++) {
+      const x = i * 100 / (grid.children.length - 1);
+      grid.children[i].style.setProperty('--weight-light', intensity(x, positions[0]));
+      grid.children[i].style.setProperty('--fat-light', intensity(x, positions[1]));
+    }
+  });
 };
