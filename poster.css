@@ -18,24 +18,13 @@
 .poster footer div{justify-content:space-between;padding-bottom:2.5vh}
 .poster footer div+div{border-top:1px solid var(--border);padding-top:2.5vh}
 .poster circle:is(:hover,:focus){r:8px;fill:var(--yellow)}
-.charm .poster{background:var(--pink);color:var(--ink);font:700 17px var(--font-display)}
-.charm .poster header,.charm .poster footer div+div{border:none}
-.charm .poster h1{font:800 32px var(--font-display)}
-.charm .poster nav div{border:2px solid;border-radius:30px;background:var(--rosewater);box-shadow:3px 3px var(--ink)}
-.charm .poster button[aria-pressed=true]{background:var(--ink);color:var(--pink)}
-.charm .poster section{left:50%;right:auto;transform:translateX(-50%) rotate(-4deg);top:2%;align-items:center;color:var(--ink);gap:4px}
-.charm .poster section:last-child{top:auto;bottom:2%;transform:translateX(-50%) rotate(3deg)}
-.charm .poster strong{font:800 min(17vw,22vh)/.95 var(--font-display);color:var(--rosewater);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:5px 7px var(--ink);letter-spacing:-.05em}
-.charm .poster section span{background:var(--mauve);border:2px solid;border-radius:99px;padding:5px 15px}
-.charm .poster section:last-child span{background:var(--green)}
 @media(max-width:699px){
  .poster header{flex-wrap:wrap;padding:14px 0}
  .poster nav{width:100%;justify-content:space-between}
  .poster button{padding:0 12px}
- .poster h1,.charm .poster h1{font-size:23px}
- .poster,.charm .poster{font-size:12px}
+ .poster h1{font-size:23px}
+ .poster{font-size:12px}
  .poster strong{font-size:min(22vw,13vh)}
  .poster section{top:2%;gap:6px}
  .poster section:last-child{top:23%}
- .charm .poster strong{font-size:min(29vw,15vh);-webkit-text-stroke-width:4px;text-shadow:3px 4px var(--ink)}
 }

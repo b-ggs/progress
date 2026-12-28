@@ -2,17 +2,10 @@ const app = document.querySelector('#app')
 const tip = document.querySelector('#tip')
 const settings = document.querySelector('#settings')
 const themes = {
-  print:['Field Notes',drawView], koi:['Stillwater',atelierView], aurora:['Polar Light',weatherView],
-  summit:['Afterglow',drawView], neon:['Night Run',renderNeon], moire:['Forma',posterView],
-  garden:['Herbarium',artView], orbit:['Ephemeris',spaceView], studio:['Form Study',techView],
-  charm:['Cloud Nine',posterView], tape:['Stereo Log',spaceView], tide:['Undertow',artView],
-  terminal:['Body.OS',techView], paper:['Body Press',artView], arcade:['Power Up',spaceView],
-  chrome:['Mercury',foilView], skyline:['Night Shift',placesView], planner:['Progress Log',objectsView],
-  tile:['Palais',craftView], metro:['Line Map',placesView], slip:['Balance',foilView],
-  stitch:['Thread Count',craftView], camera:['Frame 35',objectsView], snow:['First Snow',placesView],
-  chalk:['Daily Practice',craftView], mac:['Body.app',retroView], strata:['Strata',prismView],
-  ticket:['Pacific Express',retroView], comic:['Kapow!',atelierView], rain:['Drizzle',weatherView],
-  radio:['Harmonic',retroView], oracle:['Oracle',prismView], desert:['Mesa',weatherView],
+  print:['Field Notes',drawView], neon:['Night Run',renderNeon],
+  moire:['Forma',posterView], tide:['Undertow',artView],
+  skyline:['Night Shift',placesView], mac:['Body.app',retroView],
+  strata:['Strata',prismView],
   cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView],
   orchard:['Cherry Orchard',horizonView], lighthouse:['Lighthouse',horizonView],
   halo:['Halo Works',horizonView], barefoot:['Barefoot',horizonView],
@@ -34,7 +27,7 @@ let theme = ids.includes(saved.theme) ? saved.theme : 'cityscape'
 let unit = saved.unit==='kg' ? 'kg' : 'lb'
 let range = periods.includes(saved.range) ? saved.range : 'All'
 let daily = !!saved.daily
-const favorites = new Set(saved.favorites)
+const favorites = new Set(saved.favorites?.filter(id=>ids.includes(id)))
 const today = new Date().toDateString()
 function save(){
   try { localStorage.setItem(storageKey, JSON.stringify({theme,unit,range,daily,today,favorites:[...favorites]})) }
@@ -143,7 +136,7 @@ function chartHeader(){
 let positions=[]
 function render(){
   tip.hidden=true
-  document.body.className=theme+(['print','neon','summit'].includes(theme)?' plum':'')
+  document.body.className=theme+(['print','neon'].includes(theme)?' plum':'')
   const draw=themes[theme][1]
   if(draw===renderNeon) draw(app,data,range,unit)
   else draw(theme,app,data,range,unit)
@@ -193,7 +186,6 @@ function endGoalPreview(){
 }
 let drag
 function scrub(e){
-  if(theme==='orbit') return select(nearest(e).best.i)
   let closest=drag[0]
   for(const p of drag){
     if(Math.abs(p.x-e.clientX)<Math.abs(closest.x-e.clientX)) closest=p
