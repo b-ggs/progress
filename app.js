@@ -4,7 +4,7 @@ const settings = document.querySelector('#settings')
 const themes = {
   print:['Field Notes',drawView], neon:['Night Run',renderNeon],
   moire:['Forma',posterView], tide:['Undertow',artView],
-  skyline:['Night Shift',placesView], mac:['Body.app',retroView],
+  skyline:['Night Shift',placesView],
   strata:['Strata',prismView],
   cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView],
   orchard:['Cherry Orchard',horizonView], lighthouse:['Lighthouse',horizonView],
@@ -66,11 +66,11 @@ function valueRange(key){
   const values=selectableRows().map(row=>row[key]).filter(value=>value!==null)
   return [Math.min(...values),Math.max(...values)]
 }
-function goalMark(path,[x,y],color,{shape='<circle r="5"/>',halo='transparent'}={}){
+function goalMark(path,[x,y],color,{halo='transparent'}={}){
   if(!goalPending) return ''
   return `<path d="${path}" fill="none" stroke="${halo}" stroke-width="5"/>
     <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="5 5"/>
-    <g data-index="${data.length}" transform="translate(${x} ${y})" fill="${halo}" stroke="${color}" stroke-width="2">${shape}</g>`
+    <g data-index="${data.length}" transform="translate(${x} ${y})" fill="${halo}" stroke="${color}" stroke-width="2"><circle r="5"/></g>`
 }
 function timeTicks(){
   const count = innerWidth<480?2:innerWidth<900?4:6

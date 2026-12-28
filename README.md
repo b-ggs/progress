@@ -3,7 +3,7 @@
 A static, browser-based weight and body fat chart. Open `index.html` in a browser. No build or dependencies are required.
 
 - Drag the chart or use the left and right arrow keys to explore check-ins. Select the date or press Escape to return to the latest check-in.
-- Open settings to choose a date range, units, or one of 15 themes. Shift + left or right cycles through themes.
+- Open settings to choose a date range, units, or one of 14 themes. Shift + left or right cycles through themes.
 - Settings preview on the chart as you change them. Press Done to keep them, or close the dialog to go back.
 - Star themes to filter the picker. Daily rotation picks a different theme on the first visit each day, using favorites when there are at least two.
 - The downward and upward arrows below each reading mark the all-time low and high. Changes are relative to the start of the selected range.
