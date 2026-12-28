@@ -1,6 +1,6 @@
 const horizonScenes={
-  cityscape:{paint:(ctx,t)=>paintHorizon(ctx.canvas,true,t),night:.16,dawn:.36},
-  alpine:{paint:(ctx,t)=>paintHorizon(ctx.canvas,false,t),night:.16,dawn:.36},
+  cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.16,dawn:.36,moving:true},
+  alpine:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,false,t,time),focus:.5,night:.16,dawn:.36,moving:true},
   orchard:{backdrop:paintOrchard,paint:paintOrchardAir,focus:.5,moving:true},
   lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true},
   halo:{backdrop:paintHaloCity,paint:paintHalo,focus:.5,moving:true},

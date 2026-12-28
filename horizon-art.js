@@ -1,10 +1,5 @@
-window.paintHorizon=(canvas,city,t)=>{
-  const ratio=Math.min(devicePixelRatio,2)
-  const w=Math.round(canvas.clientWidth*ratio)
-  const h=Math.round(canvas.clientHeight*ratio)
-  if(canvas.width!==w) canvas.width=w
-  if(canvas.height!==h) canvas.height=h
-  const ctx=canvas.getContext('2d')
+window.paintHorizon=(ctx,city,t,time)=>{
+  const {width:w,height:h}=ctx.canvas
   ctx.save()
 
   // Crop the sides on tall screens, keeping the sun and the main peak in view.
@@ -54,8 +49,12 @@ window.paintHorizon=(canvas,city,t)=>{
   sky.addColorStop(1,tone('928ac6','f6acb0','ffbd88','ffe4aa','fff6d9'))
   rect(0,top,720,248-top,sky)
 
-  ctx.globalAlpha=Math.max(0,1-2*t)
-  for(let i=0;i<144;i++)disc(random()*720,top+random()*(130-top),random()*.95,'#fffae9')
+  const night=Math.max(0,1-2*t)
+  for(let i=0;i<144;i++){
+    ctx.globalAlpha=night*(.75+.25*Math.sin(time*(1+i%4*.3)+i*13))
+    disc(random()*720,top+random()*(130-top),random()*.95,'#fffae9')
+  }
+  ctx.globalAlpha=night
   disc(570,42+t*170,13,'#fff6cf')
   ctx.globalAlpha=1
 
@@ -69,7 +68,7 @@ window.paintHorizon=(canvas,city,t)=>{
   ctx.globalAlpha=.08+t*.64
   ctx.fillStyle='#fffaf1'
   for(let i=0;i<13;i++){
-    const x=random()*820-90,y=48+random()*80
+    const x=(random()*820+30+time*(3+i%4*.9))%850-120,y=48+random()*80
     for(let j=0;j<7;j++){
       ctx.beginPath()
       ctx.ellipse(x+j*12,y-random()*5,10+random()*24,1+random()*3,0,0,2*Math.PI)
@@ -99,7 +98,11 @@ window.paintHorizon=(canvas,city,t)=>{
         for(let u=x+3;u<x+size-2;u+=5){
           for(let v=y+4;v<197;v+=6){
             const light=random()
-            if(light<.44)rect(u,v,2.6,2,light<.12?warm:cool)
+            if(light<.44){
+              if(light<.08)ctx.globalAlpha=sceneTools.clamp(1.2+Math.sin(time*(.45+light*6)+u*7+v)*1.1)
+              rect(u,v,2.6,2,light<.12?warm:cool)
+              ctx.globalAlpha=1
+            }
           }
         }
         x+=size+1
@@ -108,21 +111,47 @@ window.paintHorizon=(canvas,city,t)=>{
 
     rect(0,195,720,53,tone('373f79','817cb6','e8a7aa','92c4dd','78d3db'))
     for(let i=0;i<650;i++){
-      const x=random()*720,y=196+random()*52,length=random()*16
-      const reflection=random()*66-Math.abs(x-sunX)
+      const x=random()*720,y=196+random()*52
+      const wave=Math.sin(time*(.9+i%5*.2)+y*3+x*.08)
+      const length=random()*16*(1+.25*wave)
+      const reflection=random()*66-Math.abs(x-sunX)+wave*5
       const water=random()<.52?'#ffffff60':'#424d843a'
-      rect(x,y,length,1,water)
+      rect(x+wave*2,y,length,1,water)
       if(reflection>0 && t>.35){
         ctx.globalAlpha=Math.min(1,(t-.35)*10,reflection/12)
-        rect(x,y,length,1,'#fff6bbcc')
+        rect(x+wave*2,y,length,1,'#fff6bbcc')
         ctx.globalAlpha=1
       }
     }
+    const ferry=left-24+(time*16+width*.27)%(width+90)
+    ctx.save()
+    ctx.translate(ferry,224+Math.sin(time*2)*.8)
+    ctx.scale(1,sx/sy)
+    for(let i=0;i<6;i++){
+      const age=(time*.55+i/6)%1
+      ctx.globalAlpha=.8*(1-age)
+      rect(-14-age*42,age*5,7+age*12,1,'#fff8dc')
+    }
+    ctx.globalAlpha=1
+    rect(-10,-9,20,5,snow)
+    rect(-4,-12,9,3,dark)
+    for(let x=-8;x<10;x+=4)rect(x,-8,2.5,2,warm)
+    path(dark,'M-15 -5H17L11 0H-13Z')
+    ctx.restore()
     path(dark,'M0 197H720',5)
+    ctx.save()
     ctx.translate(right,0)
     rect(-270,187,270,4,dark)
+    for(let i=0;i<8;i++){
+      const distance=(time*(i%2?15:18)+i*101)%270
+      const x=i%2?-distance:distance-270
+      ctx.globalAlpha=Math.min(1,distance/12,(270-distance)/12)
+      rect(x,185,5,2,i%2?'#ff937a':'#fff5be')
+    }
+    ctx.globalAlpha=1
     for(const x of [-184,-65])rect(x,146,4,51,dark)
     path(dark,'M-244 193 Q-204 186 -182 146 Q-123 234 -63 146 Q-45 186 0 193',1.5)
+    ctx.restore()
   }
 
   function valley(){
@@ -154,6 +183,13 @@ window.paintHorizon=(canvas,city,t)=>{
       rect(0,0,43,24,snow)
       rect(28,0,16,24,dark)
       rect(30,-18,5,15,dark)
+      for(let i=0;i<8;i++){
+        const age=(time*.16+i/8+scale)%1
+        const drift=age*(20+7*Math.sin(time*.8+age*5+x))
+        ctx.globalAlpha=.32*Math.sin(age*Math.PI)
+        sceneTools.oval(ctx,32.5+drift,-18-age*34,2+age*6,3+age*4,'#fffaf1')
+      }
+      ctx.globalAlpha=1
       path(roof,'M-5 2L13 -14H32L50 2Z')
       for(const u of [4,16,32])rect(u,6,6,8,windows)
       ctx.restore()
@@ -164,15 +200,39 @@ window.paintHorizon=(canvas,city,t)=>{
       ctx.save()
       ctx.translate(x,y)
       ctx.scale(scale,scale*Math.sqrt(sx/sy))
+      ctx.transform(1,0,.032*Math.sin(time*1.1-x*.04),1,0,0)
       rect(-2,0,4,9,pine)
       path(pine,'M0 -82L10 -48L5 -51L16 -28L9 -31L22 0H-22L-10 -31L-16 -27L-5 -51L-10 -48Z')
       ctx.restore()
     }
     ctx.globalAlpha=t
-    for(let i=0;i<190;i++)disc(random()*429,210+random()*38,random()*1.6,i%3?'#fff9f0':'#ff9682')
+    for(let i=0;i<190;i++){
+      const x=random()*429,y=210+random()*38
+      disc(x+1.8*Math.sin(time*1.6-x*.06+y*.12),y,random()*1.6,i%3?'#fff9f0':'#ff9682')
+    }
+
+    for(let i=0;night && i<36;i++){
+      const x=random()*720+8*Math.sin(time*.6+i)
+      const y=181+random()*62+5*Math.cos(time*.9+i*7)
+      ctx.globalAlpha=night*(.5+.5*Math.sin(time*1.8+i*5))
+      disc(x,y,3,'#ffdf7233')
+      disc(x,y,1.2,'#fff3a6')
+    }
   }
 
   if(city)cityscape()
   else valley()
+
+  const visibility=city?sceneTools.clamp((t-.36)/.14):1
+  if(visibility){
+    ctx.globalAlpha=.85*visibility
+    const flock=left-16+(time*18+width*.55)%(width+106)
+    for(const [dx,dy] of [[0,0],[-18,-6],[-27,8],[-43,-10],[-58,12]]){
+      const x=flock+dx,y=61+dy+9*Math.sin(x*.025)+2*Math.sin(time*2+dx)
+      const wing=3*Math.sin(time*6+dx)+1
+      path(dark,`M${x-6} ${y-wing}q3 -1 6 ${wing}q3 ${-wing-1} 6 ${-wing}`,1.4)
+    }
+  }
+
   ctx.restore()
 }
