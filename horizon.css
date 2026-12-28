@@ -4,6 +4,11 @@
   font:600 clamp(12px,1.25vw,19px) var(--font-sans)
 }
 .horizon.night{color:#fff9ed;--weight:#ffebbc;--fat:#baf5ff}
+.halo .horizon{color:#fff;--weight:#a5fff2;--fat:#d1b7ff}
+.barefoot .horizon.night{--weight:#f5c2e7;--fat:#94e2d5}
+.cloudbreak .horizon.night{--weight:#f9e2af;--fat:#e2d0ff}
+.flyway .horizon{color:#fff9ed;--weight:#ffbfbd;--fat:#ffe2a8}
+.flyway .horizon footer{text-shadow:0 1px 3px #1b1028,0 0 6px #1b1028}
 .horizon.dawn .chart-header{color:#fff9ed}
 .horizon canvas{position:absolute;inset:0;width:100%;height:100%}
 .horizon article,.horizon footer{display:flex;align-items:center;justify-content:space-between}

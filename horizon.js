@@ -2,7 +2,11 @@ const horizonScenes={
   cityscape:{paint:(ctx,t)=>paintHorizon(ctx.canvas,true,t),night:.16,dawn:.36},
   alpine:{paint:(ctx,t)=>paintHorizon(ctx.canvas,false,t),night:.16,dawn:.36},
   orchard:{backdrop:paintOrchard,paint:paintOrchardAir,focus:.5,moving:true},
-  lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true}
+  lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true},
+  halo:{backdrop:paintHaloCity,paint:paintHalo,focus:.5,moving:true},
+  barefoot:{paint:paintBarefoot,focus:.5,night:.34,moving:true},
+  cloudbreak:{paint:paintCloudbreak,focus:.5,night:.34,moving:true},
+  flyway:{paint:paintFlyway,focus:.5,moving:true}
 }
 function paintScene(canvas,scene,light,time){
   const ratio=Math.min(devicePixelRatio,2)

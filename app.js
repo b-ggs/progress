@@ -14,7 +14,9 @@ const themes = {
   ticket:['Pacific Express',retroView], comic:['Kapow!',atelierView], rain:['Drizzle',weatherView],
   radio:['Harmonic',retroView], oracle:['Oracle',prismView], desert:['Mesa',weatherView],
   cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView],
-  orchard:['Cherry Orchard',horizonView], lighthouse:['Lighthouse',horizonView]
+  orchard:['Cherry Orchard',horizonView], lighthouse:['Lighthouse',horizonView],
+  halo:['Halo Works',horizonView], barefoot:['Barefoot',horizonView],
+  cloudbreak:['Cloudbreak',horizonView], flyway:['Flyway',horizonView]
 }
 const ids = Object.keys(themes)
 const formatDate = date => date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
