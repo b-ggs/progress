@@ -1,0 +1,146 @@
+@font-face {
+  font-family: Overdrive;
+  src: url("fonts/barlow-condensed-bold-italic.ttf");
+}
+.nv {
+  --acid: #d2ff38;
+  --cherry: #ff4289;
+  --fog: #9c9ca9;
+  --edge: 5vw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 490px;
+  overflow: hidden;
+  background: #09090e;
+  color: #fafaff;
+  text-transform: uppercase;
+  font: bold clamp(10px, .95vw, 15px)/1.15 'Courier New',monospace;
+  letter-spacing: .065em;
+}
+.nv-series button {
+  appearance: none;
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+}
+.nv-field {
+  position: relative;
+  flex: 1;
+  margin: 0 var(--edge) clamp(32px,5dvh,65px);
+  border-block: 1px solid #34343a;
+  container-type: size;
+}
+.nv-grid, .nv-series, .nv-series svg {position:absolute; inset:0; width:100%; height:100%}
+.nv-grid {
+  display: flex;
+  justify-content: space-between;
+  background: linear-gradient(#ffffff0a 1px,transparent 1px) 0 0 / 100% 10%,
+              radial-gradient(#ffffff12 .7px,transparent .9px) center / 5px 5px;
+}
+.nv-grid i {width: 1px; background:#ffffff12}
+.nv-series {pointer-events:none}
+.nv-series svg {overflow:visible}
+.nv-weight {color:var(--acid)}
+.nv-fat {color:var(--cherry)}
+.nv-trace {stroke:currentColor; fill:none; stroke-width:1}
+.nv-trace:nth-of-type(2) {stroke-width:3; filter:drop-shadow(0 0 1px currentColor)}
+.nv-series button {
+  position: absolute;
+  width: min(38px, 7vw);
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  pointer-events: auto;
+  z-index: 2;
+  display:grid;
+  place-items:center;
+}
+.nv-series button:before {
+  content:'';
+  width: clamp(6px,.55vw,10px);
+  aspect-ratio:1;
+  background:#09090e;
+  border:2px solid;
+  border-radius:50%;
+  box-shadow:0 0 12px currentColor;
+}
+.nv-series button:is(:last-child,:hover,:focus-visible):before {
+  background: currentColor;
+  outline:1px solid;
+  outline-offset: 4px;
+}
+.nv-reading {
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  pointer-events:none;
+  font-size:min(23cqw,36cqh);
+}
+.nv-reading.nv-weight {right:2%; top:5%; align-items:flex-end}
+.nv-reading.nv-fat {left:2%; bottom:5%}
+.nv-digits {
+  font: normal 1em/.76 Overdrive, sans-serif;
+  letter-spacing:-.047em;
+  margin: -.02em .05em .04em -.02em;
+  text-shadow: 0 0 .17em color-mix(in srgb,currentColor 22%,transparent);
+}
+.nv-digits span {
+  font-size: .47em;
+  margin-left:.09em;
+  color:transparent;
+  -webkit-text-stroke: .018em var(--acid);
+  letter-spacing:-.03em;
+}
+.nv-fat .nv-digits span {-webkit-text-stroke-color:var(--cherry)}
+.nv-label {
+  display:flex;
+  align-items:center;
+  gap:1em;
+  font-size:clamp(11px,1.1vw,20px);
+  letter-spacing:.13em;
+  margin: 0 .15em 1cqh 1em;
+}
+.nv-fat .nv-label {margin-left:0}
+.nv-reading .records {font-size:clamp(11px,1.1vw,16px); margin-top:1cqh}
+.nv-weight .records {justify-content:flex-end}
+.nv-label span {border:1px solid; padding:.3em .55em;letter-spacing:0}
+.nv-axis span {position:absolute; top:calc(100% + 12px); transform:translateX(-50%);white-space:nowrap;color:var(--fog)}
+.nv-axis span:nth-child(even) {display:none}
+@media (min-width:641px) {
+  .nv-axis:has(:nth-child(27)) span:not(:nth-child(4n+1),:last-child) {display:none}
+}
+.nv-axis span:last-child {color:white}
+@media (max-width: 640px) {
+  .nv {--edge:6vw; font-size:10px}
+  .nv-reading {font-size:min(36cqw,33cqh)}
+  .nv-axis span {display:none}
+  .nv-axis span:is(:first-child,:last-child), .nv-axis span:nth-child(4):nth-last-child(4),
+  .nv-axis span:nth-child(7):nth-last-child(7), .nv-axis span:nth-child(14):nth-last-child(14) {display:block}
+  .nv-series:has(button:nth-of-type(27):last-child) button:nth-of-type(even) {display:none}
+}
+
+.plum .nv {
+  --acid: var(--text-brand);
+  --cherry: var(--text-info);
+  --fog: var(--muted-foreground);
+  background: var(--background);
+  color: var(--foreground);
+}
+.plum .nv-field {border-color:var(--border)}
+.plum .nv-series button:not(:last-child,:hover,:focus-visible):before {background:var(--background)}
+.plum .nv-axis span:last-child {color:var(--foreground)}
+.timeline span {position:absolute;top:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;color:var(--fog)}
+.timeline span:first-child {transform:none}
+.timeline span:last-child {transform:translateX(-100%)}
+.dense .nv-series button {width:11px}
+.dense .nv-series button:before {width:5px;border-width:1.5px}
+@media(max-width:640px){
+  .dense .nv-series button {width:7px}
+  .dense .nv-series button:before {width:3px;border-width:1px}
+}

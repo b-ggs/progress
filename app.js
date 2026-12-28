@@ -1,0 +1,270 @@
+const app = document.querySelector('#app')
+const tip = document.querySelector('#tip')
+const settings = document.querySelector('#settings')
+const themes = {
+  print:['Field Notes',drawView], koi:['Stillwater',atelierView], aurora:['Polar Light',weatherView],
+  summit:['Afterglow',drawView], neon:['Night Run',renderNeon], moire:['Forma',posterView],
+  garden:['Herbarium',artView], orbit:['Ephemeris',spaceView], studio:['Form Study',techView],
+  charm:['Cloud Nine',posterView], tape:['Stereo Log',spaceView], tide:['Undertow',artView],
+  terminal:['Body.OS',techView], paper:['Body Press',artView], arcade:['Power Up',spaceView],
+  chrome:['Mercury',foilView], skyline:['Night Shift',placesView], planner:['Progress Log',objectsView],
+  tile:['Palais',craftView], metro:['Line Map',placesView], slip:['Balance',foilView],
+  stitch:['Thread Count',craftView], camera:['Frame 35',objectsView], snow:['First Snow',placesView],
+  chalk:['Daily Practice',craftView], mac:['Body.app',retroView], strata:['Strata',prismView],
+  ticket:['Pacific Express',retroView], comic:['Kapow!',atelierView], rain:['Drizzle',weatherView],
+  radio:['Harmonic',retroView], oracle:['Oracle',prismView], desert:['Mesa',weatherView]
+}
+const ids = Object.keys(themes)
+const formatDate = date => date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+const periods = ['6M','1Y','All']
+const historyRows = window.checkins.map(([date,kg,fat])=>({date:new Date(date+'T12:00:00'),kg,fat}))
+const storageKey = 'progress.preferences'
+function preferences(){
+  try { return JSON.parse(localStorage.getItem(storageKey)) || {} }
+  catch { return {} }
+}
+const saved = preferences()
+let theme = ids.includes(saved.theme) ? saved.theme : 'print'
+let unit = saved.unit==='kg' ? 'kg' : 'lb'
+let range = periods.includes(saved.range) ? saved.range : 'All'
+let daily = !!saved.daily
+const favorites = new Set(saved.favorites)
+const today = new Date().toDateString()
+function save(){
+  try { localStorage.setItem(storageKey, JSON.stringify({theme,unit,range,daily,today,favorites:[...favorites]})) }
+  catch { /* Browsing with storage disabled still works for this visit. */ }
+}
+function shuffle(){
+  const pool = favorites.size>1 ? [...favorites] : ids
+  const choices = pool.filter(id=>id!==theme)
+  return choices[Math.floor(Math.random()*choices.length)]
+}
+if(daily && saved.today!==today){
+  theme=shuffle()
+  save()
+}
+
+let data, selected, allRows
+function loadRange(){
+  allRows=historyRows.map(row=>({...row,weight:unit==='kg'?row.kg:row.kg/0.45359237}))
+  const start=new Date(allRows.at(-1).date)
+  start.setMonth(start.getMonth()-(range==='6M'?6:12))
+  data=range==='All'?allRows:allRows.filter(row=>row.date>=start)
+  if(!data.some(row=>row.date===selected)) selected=data.at(-1).date
+}
+function datePosition(date){
+  return (date-data[0].date)/(data.at(-1).date-data[0].date)
+}
+function timeTicks(){
+  const count = innerWidth<480?2:innerWidth<900?4:6
+  const start = data[0].date.getTime()
+  const span = data.at(-1).date-start
+  return Array.from({length:count+1},(_,i)=>{
+    const date=new Date(start+span*i/count)
+    const options=range==='All'?{month:'short',year:'numeric'}:{month:'short',day:'numeric'}
+    return {position:i/count,label:date.toLocaleDateString('en-US',options)}
+  })
+}
+function currentIndex(){
+  return data.findIndex(row=>row.date===selected)
+}
+function reading(key){
+  return data[currentIndex()][key]?.toFixed(1) ?? '—'
+}
+function change(key){
+  const value=data[currentIndex()][key]
+  if(value===null) return '—'
+  const delta=value-data[0][key]
+  return (delta<0?'−':delta>0?'+':'')+Math.abs(delta).toFixed(1)
+}
+function records(key){
+  const rows=allRows.filter(row=>row[key]!==null)
+  const extremes=['low','high'].map((label,i)=>{
+    const record=rows.reduce((a,b)=>(i?a[key]>b[key]:a[key]<b[key])?a:b)
+    const value=record[key].toFixed(1)
+    const text=`All-time ${label} · ${value}${key==='weight'?' '+unit:'%'} · ${formatDate(record.date)}`
+    return `<span aria-label="${text}" title="${text}">${i?'↑':'↓'} ${value}</span>`
+  })
+  return `<div class="records">${extremes.join('')}</div>`
+}
+function chartHeader(){
+  const i=currentIndex()
+  return `<header class="chart-header">
+    <button data-step="-1" aria-label="Previous check-in" ${i===0?'disabled':''}>‹</button>
+    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${formatDate(selected)}</button>
+    <button data-step="1" aria-label="Next check-in" ${i===data.length-1?'disabled':''}>›</button>
+    <button class="configure" aria-label="Chart settings" aria-haspopup="dialog">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h4m5 0h9"/>
+        <circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="9.5" cy="18" r="2.3"/>
+      </svg>
+    </button></header>`
+}
+let positions=[]
+function render(){
+  tip.hidden=true
+  document.body.className=theme+(['print','neon','summit'].includes(theme)?' plum':'')
+  const draw=themes[theme][1]
+  if(draw===renderNeon) draw(app,data,range,unit)
+  else draw(theme,app,data,range,unit)
+  const index=currentIndex()
+  positions=Array.from(app.querySelectorAll('[data-index]'),el=>{
+    const i=Number(el.dataset.index)
+    el.classList.toggle('picked',i===index)
+    const box=el.getBoundingClientRect()
+    return {i,x:box.x+box.width/2,y:box.y+box.height/2+scrollY}
+  })
+}
+function select(index){
+  const row=data[index]
+  if(!row || row.date===selected) return
+  selected=row.date
+  render()
+}
+
+app.onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button) return
+  if(button.hasAttribute("data-index")) return select(Number(button.dataset.index))
+  if(button.matches('.configure')) return openSettings()
+  if(!button.dataset.step) return
+  const step=button.dataset.step
+  select(step==='latest'?data.length-1:currentIndex()+Number(step))
+  if(!e.detail) app.querySelector(`[data-step="${step}"]`).focus()
+}
+function nearest(e){
+  let best, distance=Infinity
+  for(const point of positions){
+    const d=Math.hypot(point.x-e.clientX,point.y-e.pageY)
+    if(d<distance){best=point;distance=d}
+  }
+  return {best,distance}
+}
+let drag
+function scrub(e){
+  if(theme==='orbit') return select(nearest(e).best.i)
+  let closest=drag[0]
+  for(const p of drag){
+    if(Math.abs(p.x-e.clientX)<Math.abs(closest.x-e.clientX)) closest=p
+  }
+  select(closest.i)
+}
+app.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('header')) return
+  const {best,distance}=nearest(e)
+  if(!best) return
+  drag=positions
+  app.setPointerCapture(e.pointerId)
+  if(distance<18) select(best.i)
+  else scrub(e)
+}
+app.onpointermove=e=>{
+  if(drag && app.hasPointerCapture(e.pointerId)) return scrub(e)
+  if(e.pointerType!=='mouse') return
+  const {best,distance}=nearest(e)
+  tip.hidden=distance>18
+  if(tip.hidden) return
+  const row=data[best.i]
+  tip.innerHTML=`<b>${formatDate(row.date)}</b><br>${row.weight.toFixed(1)} ${unit} · ${row.fat===null?'Body fat unrecorded':row.fat.toFixed(1)+'% body fat'}`
+  tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,e.clientX-tip.offsetWidth/2))+'px'
+  tip.style.top=(e.clientY>100?e.clientY-tip.offsetHeight-14:e.clientY+14)+'px'
+}
+app.onlostpointercapture=()=>drag=null
+app.onpointerleave=()=>tip.hidden=true
+window.onkeydown=e=>{
+  if(settings.open) return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    const dir=e.key==='ArrowLeft'?-1:1
+    if(e.shiftKey){
+      theme=ids[(ids.indexOf(theme)+dir+ids.length)%ids.length]
+      save()
+      render()
+    } else select(currentIndex()+dir)
+  }
+  if(e.key==='Escape') select(data.length-1)
+}
+window.onresize=render
+window.onscroll=()=>{tip.hidden=true}
+loadRange()
+render()
+document.fonts.ready.then(render)
+
+function openSettings(){
+  tip.hidden=true
+  let chosen=theme
+  let onlyFavorites=false
+  const stars=new Set(favorites)
+  function options(label,name,values,active){
+    return `<fieldset><legend>${label}</legend><div>${Object.entries(values).map(([key,text])=>
+      `<label><input type="radio" name="${name}" value="${key}" ${key===active?'checked':''}>${text}</label>`
+    ).join('')}</div></fieldset>`
+  }
+  settings.innerHTML=`<form>
+    <header><h2 id="settings-title">Chart settings</h2><button class="close" type="button" aria-label="Close settings">×</button></header>
+    <div class="options">
+      ${options('Date range','period',{'6M':'6 months','1Y':'1 year',All:'All time'},range)}
+      ${options('Weight unit','weight',{lb:'Pounds',kg:'Kilograms'},unit)}
+    </div>
+    <div class="theme-tools"><h3>Theme</h3>
+      <button type="button" class="favorites" aria-pressed="false">Favorites</button>
+      <button type="button" class="random">Shuffle</button>
+    </div>
+    <div class="previews"></div>
+    <footer><label><input type="checkbox" name="daily" ${daily?'checked':''}>Change theme daily</label>
+    <button class="apply">Done</button></footer>
+  </form>`
+  const list=settings.querySelector('.previews')
+  const filter=settings.querySelector('.favorites')
+  function update(){
+    filter.setAttribute('aria-pressed',onlyFavorites)
+    filter.disabled=!stars.size
+    for(const card of list.children){
+      const id=card.dataset.id
+      card.hidden=onlyFavorites&&!stars.has(id)
+      card.firstElementChild.setAttribute('aria-pressed',id===chosen)
+      card.lastElementChild.setAttribute('aria-pressed',stars.has(id))
+      card.lastElementChild.textContent=stars.has(id)?'★':'☆'
+    }
+  }
+  list.innerHTML=[chosen,...ids.filter(id=>id!==chosen)].map(id=>
+    `<div data-id="${id}"><button class="preview" type="button"><img alt="" loading="lazy" src="previews/${id}.webp">${themes[id][0]}</button>
+    <button type="button" class="star" aria-label="Favorite ${themes[id][0]}"></button></div>`
+  ).join('')
+  list.onclick=e=>{
+    const button=e.target.closest('button')
+    if(!button) return
+    const id=button.parentElement.dataset.id
+    if(button.classList.contains('star')){
+      if(stars.has(id)) stars.delete(id)
+      else stars.add(id)
+      if(!stars.size) onlyFavorites=false
+    }else chosen=id
+    update()
+  }
+  filter.onclick=()=>{onlyFavorites=!onlyFavorites;update()}
+  settings.querySelector('.random').onclick=()=>{
+    const choices=(onlyFavorites?[...stars]:ids).filter(id=>id!==chosen)
+    chosen=choices[Math.floor(Math.random()*choices.length)]||chosen
+    update()
+    list.querySelector('.preview[aria-pressed=true]').scrollIntoView({block:'center'})
+  }
+  settings.querySelector('.close').onclick=()=>settings.close()
+  settings.querySelector('form').onsubmit=e=>{
+    e.preventDefault()
+    const values=new FormData(e.currentTarget)
+    theme=chosen
+    range=values.get('period')
+    unit=values.get('weight')
+    daily=values.has('daily')
+    favorites.clear()
+    stars.forEach(id=>favorites.add(id))
+    save()
+    settings.close()
+    loadRange()
+    render()
+    app.querySelector('.configure').focus({preventScroll:true})
+  }
+  update()
+  settings.showModal()
+  settings.scrollTop=0
+}

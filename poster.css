@@ -1,0 +1,41 @@
+.poster{display:flex;flex-direction:column;height:100dvh;min-height:580px;background:var(--crust);color:var(--foreground);font:14px Plex}
+.poster :is(header,nav,h1,nav div,footer div){display:flex;align-items:center;gap:10px}
+.poster header,.poster footer{margin:0 4.5vw}
+.poster header{padding:3vh 0;border-bottom:1px solid var(--border)}
+.poster h1{margin:0;font:500 32px Archivo;letter-spacing:-.04em}
+.poster h1 svg{width:46px;height:46px}
+.poster time{margin-left:auto;margin-right:3vw}
+.poster nav{gap:22px}
+.poster nav div{gap:0}
+.poster button{font:inherit;border:0;color:inherit;background:none;border-radius:30px;min-height:40px;padding:0 15px}
+.poster button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+.poster button:hover{outline:1px solid}
+.poster article{position:relative;flex:1;min-height:0}.poster article>svg{position:absolute;inset:0}
+.poster section{position:absolute;top:6%;left:5%;color:var(--pink);display:flex;flex-direction:column;gap:14px;pointer-events:none}
+.poster section:last-child{left:auto;right:6%;color:var(--sky);text-align:right}
+.poster strong{font:250 min(14vw,23vh)/.9 Archivo;letter-spacing:-.085em}
+.poster sup{font-size:.37em;vertical-align:top;line-height:1.4;margin-left:.25em}
+.poster footer div{justify-content:space-between;padding-bottom:2.5vh}
+.poster footer div+div{border-top:1px solid var(--border);padding-top:2.5vh}
+.poster circle:is(:hover,:focus){r:8px;fill:var(--yellow)}
+.charm .poster{background:var(--pink);color:var(--ink);font:700 17px var(--font-display)}
+.charm .poster header,.charm .poster footer div+div{border:none}
+.charm .poster h1{font:800 32px var(--font-display)}
+.charm .poster nav div{border:2px solid;border-radius:30px;background:var(--rosewater);box-shadow:3px 3px var(--ink)}
+.charm .poster button[aria-pressed=true]{background:var(--ink);color:var(--pink)}
+.charm .poster section{left:50%;right:auto;transform:translateX(-50%) rotate(-4deg);top:2%;align-items:center;color:var(--ink);gap:4px}
+.charm .poster section:last-child{top:auto;bottom:2%;transform:translateX(-50%) rotate(3deg)}
+.charm .poster strong{font:800 min(17vw,22vh)/.95 var(--font-display);color:var(--rosewater);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:5px 7px var(--ink);letter-spacing:-.05em}
+.charm .poster section span{background:var(--mauve);border:2px solid;border-radius:99px;padding:5px 15px}
+.charm .poster section:last-child span{background:var(--green)}
+@media(max-width:699px){
+ .poster header{flex-wrap:wrap;padding:14px 0}
+ .poster nav{width:100%;justify-content:space-between}
+ .poster button{padding:0 12px}
+ .poster h1,.charm .poster h1{font-size:23px}
+ .poster,.charm .poster{font-size:12px}
+ .poster strong{font-size:min(22vw,13vh)}
+ .poster section{top:2%;gap:6px}
+ .poster section:last-child{top:23%}
+ .charm .poster strong{font-size:min(29vw,15vh);-webkit-text-stroke-width:4px;text-shadow:3px 4px var(--ink)}
+}

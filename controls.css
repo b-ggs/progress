@@ -1,0 +1,62 @@
+button,[data-index]{cursor:pointer}
+button:disabled{cursor:default}
+#app{touch-action:pan-y pinch-zoom;user-select:none}
+#app header.chart-header{
+  display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;
+  box-sizing:border-box;height:64px;flex:none;gap:0;padding:0 3vw;
+  font:14px Plex;letter-spacing:0;text-transform:none;position:relative;z-index:3
+}
+#app .chart-header button{
+  color:inherit;display:grid;place-items:center;border:0;background:none;box-shadow:none;
+  border-radius:50%;height:44px;min-width:44px;padding:0;font:24px var(--font-sans);text-transform:none
+}
+#app .chart-header .selected-date{font:inherit;white-space:nowrap;border-radius:12px;padding:0 6px}
+#app .chart-header .configure{margin-left:auto}
+#app .chart-header button:disabled{opacity:.3}
+#app .chart-header button:enabled:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+#app .records{display:flex;justify-content:center;gap:1.35em;white-space:nowrap;color:inherit;opacity:.85;font:clamp(11px,1vw,15px)/1.4 Plex;letter-spacing:0}
+#app .records span{all:unset}
+#app [data-index].picked circle:last-child,#app [data-index].picked rect{fill:var(--yellow);stroke:var(--ink);stroke-width:1.5px;r:5px}
+#tip{position:fixed;background:var(--ink);color:var(--rosewater);padding:10px 14px;line-height:1.5;z-index:9;border-radius:12px;pointer-events:none}
+#settings{width:min(760px,94vw);max-height:88dvh;box-sizing:border-box;color:var(--foreground);background:var(--mantle);border:1px solid var(--border);border-radius:22px;padding:0;overscroll-behavior:contain}
+#settings::backdrop{background:#120d1cca}
+#settings header,#settings footer,.theme-tools,.options,.options div{display:flex;align-items:center;gap:10px}
+#settings header,#settings footer{position:sticky;background:var(--mantle);padding:14px 22px;z-index:1}
+#settings header{top:0;justify-content:space-between}
+#settings footer{bottom:0;justify-content:space-between;border-top:1px solid var(--border)}
+#settings h2,#settings h3{font:700 24px var(--font-display);margin:0}
+#settings h3{font-size:19px;margin-right:auto}
+#settings button{font:600 15px var(--font-sans);background:none;color:inherit;border:0;border-radius:12px;min-height:42px;padding:0 12px}
+#settings button:hover{background:var(--muted)}
+#settings .apply{background:var(--pink);color:var(--ink);padding:0 28px}
+#settings .close{font-size:24px}
+#settings .options,.theme-tools,.previews{margin:0 22px}
+.options fieldset{flex:1;border:0;min-width:0;padding:0;margin:0}
+.options legend{font-weight:600;margin-bottom:8px}
+.options div{background:var(--base);border-radius:14px;padding:4px}
+.options label{flex:1;position:relative;text-align:center;font:600 14px/42px var(--font-sans);border-radius:10px}
+.options input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.options label:has(:checked){background:var(--mauve);color:var(--ink)}
+.options label:has(:focus-visible){outline:2px solid var(--rosewater)}
+.theme-tools{padding:16px 0 8px;flex-wrap:wrap}
+#settings button[aria-pressed=true]{background:var(--base)}
+.previews{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:18px}
+.previews div{position:relative}
+#settings .preview{width:100%;padding:4px 4px 10px;text-align:left;text-indent:5px}
+.preview img{width:100%;display:block;border-radius:9px;aspect-ratio:1.6;margin-bottom:10px}
+.preview[aria-pressed=true]{outline:2px solid var(--pink)}
+#settings .star{position:absolute;right:1px;bottom:0;font-size:22px;color:var(--yellow)}
+#settings footer label{display:flex;align-items:center;gap:6px}
+#settings footer input{width:18px;height:18px;accent-color:var(--pink)}
+@media(max-width:699px){
+  #app header.chart-header{height:56px;font-size:13px;padding:0 1vw}
+  #app .records{font-size:11px}
+  .previews{grid-template-columns:repeat(2,1fr);gap:9px}
+  .options{flex-direction:column;align-items:stretch}
+  .options fieldset{width:100%}
+  #settings .options,.theme-tools,.previews{margin:0 14px}
+  #settings header,#settings footer{padding:8px 14px}
+  #settings button{font-size:13px;padding:0 7px}
+  #settings .preview{font-size:12px}
+  #settings footer label{font-size:13px}
+}

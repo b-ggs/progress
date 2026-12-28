@@ -1,0 +1,48 @@
+.prism{height:100dvh;min-height:590px;display:flex;flex-direction:column;font:14px Plex;box-sizing:border-box}
+.prism :is(header,nav,footer div){display:flex;align-items:center;justify-content:space-between;gap:18px}
+.prism header,.prism footer{margin:0 5%;padding:2.6vh 0}
+.prism header b{font:600 34px Bodoni;letter-spacing:.12em;text-transform:uppercase}
+.prism time{margin-left:auto;margin-right:2vw}
+.prism button{background:none;color:inherit;border:0;min-width:44px;height:40px;font:inherit}
+.prism button:hover{outline:1px solid}
+.prism article{position:relative;flex:1;min-height:0}
+.prism article svg{position:absolute;inset:0}
+.prism section{position:absolute;display:flex;flex-direction:column;align-items:center;gap:12px;top:4%;left:6%;pointer-events:none}
+.prism section:last-child{left:auto;right:8%}
+.prism section strong{font:400 min(13vw,21vh)/1 Bodoni;letter-spacing:-.085em}
+.prism sup{font-size:.33em;vertical-align:top;line-height:1.6;letter-spacing:0;margin-left:.15em}
+.prism footer div+div{border-top:1px solid;margin-top:2.5vh;padding-top:2vh}
+.prism [data-index]:is(:hover,:focus) *{fill:var(--yellow);stroke-width:4}
+.oracle .prism{background:radial-gradient(ellipse at 50% 20%,#492d5d,#211828 60%,#170f20);color:var(--yellow);outline:3px double #ac8965;outline-offset:-13px}
+.oracle .prism header{border-bottom:1px solid}
+.oracle .prism section{color:var(--pink)}
+.oracle .prism section:last-child{color:var(--sky)}
+.oracle .prism section span{font-size:16px;letter-spacing:.15em;text-transform:uppercase}
+.oracle .prism button{border-radius:50%}
+.oracle .prism button[aria-pressed=true]{background:var(--yellow);color:var(--crust)}
+.strata .prism{background:#f9f3e5;color:var(--ink)}
+.strata .prism article{background:repeating-linear-gradient(45deg,transparent 0 22px,#7a52741c 22px 23px),repeating-linear-gradient(-45deg,transparent 0 22px,#7a52741c 22px 23px)}
+.strata .prism header{border-bottom:2px solid}
+.strata .prism header b{font:900 38px Archivo;letter-spacing:-.075em}
+.strata .prism nav div{border:1.5px solid}
+.strata .prism button[aria-pressed=true]{background:var(--ink);color:var(--pink)}
+.strata .prism section{left:7%;align-items:start;gap:6px}
+.strata .prism section:last-child{left:57%}
+.strata .prism section strong{font:900 min(13vw,21vh)/.96 Archivo;letter-spacing:-.08em;text-shadow:2px 2px var(--pink),4px 4px var(--ink)}
+.strata .prism section:last-child strong{text-shadow:2px 2px var(--sky),4px 4px var(--ink)}
+.strata .prism section span:first-child{font:700 18px Archivo;background:var(--pink);padding:4px 10px;border:1px solid}
+.strata .prism section:last-child span:first-child{background:var(--sky)}
+@media(max-width:719px){
+.prism{font-size:11px}
+.prism header{flex-wrap:wrap;gap:10px;padding:24px 0 12px}
+.prism header b,.strata .prism header b{font-size:25px}
+.prism nav{width:100%}
+.prism button{min-width:40px}
+.oracle .prism section{top:23%;gap:6px}
+.oracle .prism section span{font-size:11px}
+.oracle .prism section strong,.strata .prism section strong{font-size:min(15vw,10vh)}
+.strata .prism section{top:8%;gap:10px}
+.strata .prism section:last-child{left:56%}
+.strata .prism section span:first-child{font-size:14px}
+.prism footer{padding-bottom:28px}
+}
