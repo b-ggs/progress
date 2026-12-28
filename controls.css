@@ -16,7 +16,8 @@ button:disabled{cursor:default}
 #app .chart-header button:enabled:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 #app .records{display:flex;justify-content:center;gap:1.35em;white-space:nowrap;color:inherit;opacity:.85;font:clamp(11px,1vw,15px)/1.4 Plex;letter-spacing:0}
 #app .records span{all:unset}
-#app [data-index].picked circle:last-child,#app [data-index].picked rect{fill:var(--yellow);stroke:var(--ink);stroke-width:1.5px;r:5px}
+.marker-ring{fill:var(--marker-halo,#1a1016d9);stroke:currentColor;stroke-width:2.5}
+.marker-dot{fill:var(--marker-dot,var(--yellow));stroke:var(--ink);stroke-width:1.5}
 #settings{width:360px;max-height:calc(100dvh - 24px);margin:12px 12px 12px auto;box-sizing:border-box;color:var(--foreground);background:var(--mantle);border:1px solid var(--border);border-radius:22px;padding:0;overscroll-behavior:contain}
 #settings::backdrop{background:none}
 /* Dimming the chart itself, not the backdrop, keeps it dimmed while it crossfades. */

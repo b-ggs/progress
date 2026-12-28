@@ -22,7 +22,6 @@ body{margin:0;font-family:var(--font-sans);background:#17151a;color:#fff}
 .toggle [aria-pressed=true]{background:var(--active);color:var(--inverse)}
 .plot{position:relative;flex:1}
 .lines{position:absolute;inset:0}
-.lines g[data-index]:is(:hover,:focus) .point{fill:currentColor;r:9px}
 .reading{position:absolute;pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .r0{color:var(--a);right:7%;top:5%}
 .r1{color:var(--b);left:7%;bottom:5%}

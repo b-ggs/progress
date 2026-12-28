@@ -25,7 +25,8 @@ function posterView(view,root,data,range,unit){
     const color=k?'var(--sky)':'var(--pink)'
     art+=`<path d="${d}" stroke="${color}" stroke-width="2"/>`
     art+=goalMark(`M${points.at(-1).x} ${points.at(-1).y}L${targets[k]}`,targets[k],color)
-    art+=points.map(({x,y,i})=>`<circle data-index="${i}" cx="${x}" cy="${y}" r="${i===data.length-1?8:phone?2:3}" stroke="${color}" stroke-width="2" fill="var(--crust)"/>`).join('')
+    art+=points.map(({x,y,i})=>`<g data-index="${i}" transform="translate(${x} ${y})" style="color:${color}">
+      <circle r="${phone?2:3}" stroke="currentColor" stroke-width="2" fill="var(--crust)"/></g>`).join('')
   })
   const canvas=area.querySelector('canvas')
   canvas.insertAdjacentHTML('afterend',`<svg width="${w}" height="${h}" fill="none" stroke-linecap="round">${art}</svg>`)

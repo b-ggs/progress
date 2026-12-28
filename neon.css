@@ -72,7 +72,7 @@
   pointer-events: auto;
   z-index: 2;
   display:grid;
-  place-items:center;
+  place-content:center;
 }
 .nv-series button:before {
   content:'';
@@ -83,8 +83,7 @@
   border-radius:50%;
   box-shadow:0 0 12px currentColor;
 }
-.nv-series button:is(:last-child,:hover,:focus-visible):before {
-  background: currentColor;
+.nv-series button:focus-visible:before {
   outline:1px solid;
   outline-offset: 4px;
 }
@@ -145,7 +144,7 @@
   color: var(--foreground);
 }
 .plum .nv-field {border-color:var(--border)}
-.plum .nv-series button:not(:last-child,:hover,:focus-visible):before {background:var(--background)}
+.plum .nv-series button:before {background:var(--background)}
 .plum .nv-axis span:last-child {color:var(--foreground)}
 .timeline span {position:absolute;top:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;color:var(--fog)}
 .timeline span:first-child {transform:none}
@@ -153,8 +152,16 @@
 .dense .nv-series button {width:11px}
 .dense .nv-series button:before {width:5px;border-width:1.5px}
 .nv .nv-series .nv-goal:before {width:8px;border-width:2px}
-.nv .nv-series .nv-goal.picked:before {background:currentColor}
 @media(max-width:640px){
   .dense .nv-series button {width:7px}
   .dense .nv-series button:before {width:3px;border-width:1px}
+}
+.nv .nv-series .picked {z-index:3}
+.nv .nv-series .picked:before {
+  width:12px;
+  border:0;
+  background:currentColor;
+  outline:2.5px solid;
+  outline-offset:4px;
+  box-shadow:0 0 0 4px var(--background),0 0 22px 6px currentColor;
 }

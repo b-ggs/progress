@@ -61,7 +61,8 @@ window.placesView = (view,root,data,range,unit)=>{
     const halo='#251933'
     lines+=`<path d="${d}" stroke="${halo}" stroke-width="6" fill="none"/><path d="${d}" stroke="${color}" stroke-width="3" fill="none"/>`
     pins+=goalMark(`M${points.at(-1)}L${target}`,target,color,{halo})
-    pins+=points.map(([x,y],j)=>`<circle data-index="${rows[j].i}" cx="${x}" cy="${y}" r="${j===rows.length-1?8:small?2:3.6}" fill="#2c213b" stroke="${color}" stroke-width="2"/>`).join('')
+    pins+=points.map(([x,y],j)=>`<g data-index="${rows[j].i}" transform="translate(${x} ${y})" style="color:${color}">
+      <circle r="${small?2:3.6}" fill="#2c213b" stroke="currentColor" stroke-width="2"/></g>`).join('')
   }
   area.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${h}">${skyline()}<g stroke-linejoin="round">${lines}</g>${pins}</svg>`)
   const stars=area.querySelectorAll('.stars rect'),beacons=area.querySelectorAll('.beacon')

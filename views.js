@@ -53,8 +53,7 @@ function drawView(view,app,data,range,unit){
     nodes+=goalMark(`M${points.at(-1)}L${target}`,target,color)
     nodes+=points.map(([px,py],i)=>`<g data-index="${indices[i]}" transform="translate(${px} ${py})" style="color:${color}">
       <circle r="${data.length>30?5:Math.min(17,(w-2*pad)/(data.length-1)/2)}" fill="transparent"/>
-      ${i===points.length-1?'<circle r="12" stroke="currentColor" fill="none"/>':''}
-      <circle class="point" r="${data.length>30?(mobile?1.9:3):4}" fill="${i===points.length-1?'currentColor':'var(--paper)'}" stroke="currentColor" stroke-width="1.5"/></g>`).join('')
+      <circle class="point" r="${data.length>30?(mobile?1.9:3):4}" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/></g>`).join('')
   }
   plot.insertAdjacentHTML('afterbegin',`<canvas class="waves" aria-hidden="true"></canvas><svg class="lines" width="${w}" height="${h}">${paths}${nodes}</svg>`)
   drawWaves(plot,w,h,bands,[ink('#998e94','#ff4c94'),ink('#819294','#19ded7')])

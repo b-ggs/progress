@@ -71,7 +71,7 @@ function goalMark(path,[x,y],color,{halo='transparent'}={}){
   if(!goalPending) return ''
   return `<path d="${path}" fill="none" stroke="${halo}" stroke-width="5"/>
     <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="5 5"/>
-    <g data-index="${data.length}" transform="translate(${x} ${y})" fill="${halo}" stroke="${color}" stroke-width="2"><circle r="5"/></g>`
+    <g data-index="${data.length}" transform="translate(${x} ${y})" style="color:${color}" fill="${halo}" stroke="${color}" stroke-width="2"><circle r="5"/></g>`
 }
 function timeTicks(width=innerWidth){
   const count = width<480?2:width<900?4:6
@@ -153,6 +153,12 @@ function chartHeader(){
       </svg>
     </button></header>`
 }
+function markPicked(node){
+  if(!node.matches('svg *')) return
+  // Draw it above the neighboring nodes.
+  node.parentNode.append(node)
+  node.insertAdjacentHTML('beforeend','<circle class="marker-ring" r="11"/><circle class="marker-dot" r="6"/>')
+}
 let positions=[]
 function render(){
   const refocus=document.activeElement.matches('.configure')
@@ -164,6 +170,7 @@ function render(){
   positions=Array.from(app.querySelectorAll('[data-index]'),el=>{
     const i=Number(el.dataset.index)
     el.classList.toggle('picked',i===index)
+    if(i===index) markPicked(el)
     const box=el.getBoundingClientRect()
     return {i,x:box.x+box.width/2,y:box.y+box.height/2+scrollY}
   })

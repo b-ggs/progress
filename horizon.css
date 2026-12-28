@@ -1,8 +1,9 @@
 .horizon{
   position:relative;height:100dvh;min-height:560px;overflow:hidden;
-  color:#192144;--weight:#371641;--fat:#062f46;
+  color:#192144;--weight:#371641;--fat:#062f46;--marker-halo:#fff9edd9;--marker-dot:currentColor;
   font:600 clamp(12px,1.25vw,19px) var(--font-sans)
 }
+:is(.horizon.night,.halo .horizon,.flyway .horizon){--marker-halo:#141329d9;--marker-dot:var(--yellow)}
 .horizon.night{color:#fff9ed;--weight:#ffebbc;--fat:#baf5ff}
 .halo .horizon{color:#fff;--weight:#a5fff2;--fat:#d1b7ff}
 .barefoot .horizon.night{--weight:#f5c2e7;--fat:#94e2d5}
@@ -21,7 +22,6 @@
 .horizon .fat{color:var(--fat)}
 .horizon-chart{position:absolute;inset:35% 6% 48%}
 .horizon-chart svg{overflow:visible}
-.horizon-chart g:hover circle{r:6px}
 .horizon footer{position:absolute;inset:54% 6% auto;font:clamp(11px,1vw,15px) Plex}
 .horizon footer span{width:0;display:flex;justify-content:center;white-space:nowrap}
 @media(min-width:700px){
@@ -31,7 +31,7 @@
   .lighthouse .horizon footer{top:47%;left:34%}
 
   .cityscape .horizon-chart{top:max(74px,12%);bottom:71%}
-  .cityscape .horizon.dark-chart .horizon-chart{--weight:#ffebbc;--fat:#baf5ff}
+  .cityscape .horizon.dark-chart .horizon-chart{--weight:#ffebbc;--fat:#baf5ff;--marker-halo:#141329d9;--marker-dot:var(--yellow)}
   .cityscape .horizon footer{top:31%}
   .cityscape .horizon article{inset:38% 6% 41%;justify-content:space-between}
 

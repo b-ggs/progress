@@ -49,9 +49,8 @@ function prismView(view,root,rows,range,unit){
       </g>`
     if(goalPending) nodes+=`<g data-index="${rows.length}" transform="translate(${gx} ${gy})" fill="#fffbed" stroke="var(--ink)" stroke-width="2"><circle r="5"/></g>`
     nodes+=line.map(([x,y],i)=>{
-      const r=i===line.length-1?6:mobile?2:3
-    return `<g data-index="${points[i].i}" transform="translate(${x} ${y})" stroke="var(--ink)" stroke-width="1.5" fill="#fffbed">
-        <circle r="${r}"/></g>`
+      return `<g data-index="${points[i].i}" transform="translate(${x} ${y})" stroke="var(--ink)" stroke-width="1.5" fill="#fffbed">
+        <circle r="${mobile?2:3}"/></g>`
     }).join('')
   }
   area.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${h}">${art}${nodes}</svg>`)

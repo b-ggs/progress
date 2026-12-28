@@ -12,7 +12,7 @@
 .prism section strong{font:400 min(13vw,21vh)/1 Bodoni;letter-spacing:-.085em}
 .prism sup{font-size:.33em;vertical-align:top;line-height:1.6;letter-spacing:0;margin-left:.15em}
 .prism footer div+div{border-top:1px solid;margin-top:2.5vh;padding-top:2vh}
-.prism [data-index]:is(:hover,:focus) *{fill:var(--yellow);stroke-width:4}
+.strata .picked{color:var(--ink);--marker-halo:#fffbed;--marker-dot:currentColor}
 .strata .prism{background:#f9f3e5;color:var(--ink)}
 .strata .prism article{background:repeating-linear-gradient(45deg,transparent 0 22px,#7a52741c 22px 23px),repeating-linear-gradient(-45deg,transparent 0 22px,#7a52741c 22px 23px)}
 .strata .prism header{border-bottom:2px solid}
