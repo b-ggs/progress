@@ -102,14 +102,14 @@
   margin: -.02em .05em .04em -.02em;
   text-shadow: 0 0 .17em color-mix(in srgb,currentColor 22%,transparent);
 }
-.nv-digits span {
+.nv-digits small {
   font-size: .47em;
   margin-left:.09em;
   color:transparent;
   -webkit-text-stroke: .018em var(--acid);
   letter-spacing:-.03em;
 }
-.nv-fat .nv-digits span {-webkit-text-stroke-color:var(--cherry)}
+.nv-fat .nv-digits small {-webkit-text-stroke-color:var(--cherry)}
 .nv-label {
   display:flex;
   align-items:center;

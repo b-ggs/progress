@@ -2,7 +2,7 @@ function posterView(view,root,data,range,unit){
   const phone=innerWidth<700
   const metrics=['weight','fat'].map((key,k)=>{
     return `<section><strong>${reading(key)}<sup>${k?'%':unit}</sup></strong>
-      <span>${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>${records(key)}</section>`
+      <span>${readingLabel(key)}　${change(key)}${k?'%':' '+unit}</span>${records(key)}</section>`
   }).join('')
   root.innerHTML=`<div class="poster">${chartHeader()}
     <article><canvas aria-hidden="true"></canvas>${metrics}</article>

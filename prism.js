@@ -2,7 +2,7 @@ function prismView(view,root,rows,range,unit){
   const mobile=innerWidth<720
   const readings=['weight','fat'].map((key,k)=>{
     return `<section>
-      <span>${k?'Body fat':'Weight'}</span>
+      <span>${readingLabel(key)}</span>
       <strong>${reading(key)}<sup>${k?'%':unit}</sup></strong>
       <span>${change(key)}${k?'%':' '+unit}</span>
     ${records(key)}</section>`

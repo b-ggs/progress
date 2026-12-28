@@ -64,7 +64,7 @@ window.horizonView = (view,root,data,range,unit)=>{
   const keys=['weight','fat']
   const readings=keys.map((key,k)=>`
     <section class="${key}">
-      <div>${k?'Body fat':'Weight'} <span>${change(key)}${k?'%':' '+unit}</span></div>
+      <div>${readingLabel(key)} <span>${change(key)}${k?'%':' '+unit}</span></div>
       <strong>${reading(key)}<small>${k?'%':unit}</small></strong>
       ${records(key)}
     </section>`).join('')

@@ -24,8 +24,8 @@
 .strata .prism section strong{font:900 min(11.7vw,14cqh)/.96 Archivo;letter-spacing:-.08em;text-shadow:2px 2px var(--pink),4px 4px var(--ink)}
 .strata sup{text-shadow:none;margin-left:.35em}
 .strata .prism section:last-child strong{text-shadow:2px 2px var(--sky),4px 4px var(--ink)}
-.strata .prism section span:first-child{font:700 18px Archivo;background:var(--pink);padding:4px 10px;border:1px solid}
-.strata .prism section:last-child span:first-child{background:var(--sky)}
+.strata .prism section>span:first-child{font:700 18px Archivo;background:var(--pink);padding:4px 10px;border:1px solid}
+.strata .prism section:last-child>span:first-child{background:var(--sky)}
 @media(max-width:719px){
 .prism{font-size:11px}
 .prism header{flex-wrap:wrap;gap:10px;padding:24px 0 12px}
@@ -33,6 +33,6 @@
 .prism nav{width:100%}
 .prism button{min-width:40px}
 .strata .prism section:last-child{left:56%}
-.strata .prism section span:first-child{font-size:14px}
+.strata .prism section>span:first-child{font-size:14px}
 .prism footer{padding-bottom:28px}
 }

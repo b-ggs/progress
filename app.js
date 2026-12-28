@@ -134,7 +134,13 @@ function formatReading(row,key){
   return estimate===null?'—':'~'+estimate.toFixed(1)
 }
 function reading(key){
-  return formatReading(currentRow(),key)
+  const row=currentRow()
+  const value=formatReading(row,key)
+  return row===goal?`<span class="goal-value">${value}</span>`:value
+}
+function readingLabel(key){
+  if(currentRow()===goal) return key==='weight'?'Goal weight':'Goal body fat'
+  return key==='weight'?'Weight':'Body fat'
 }
 function change(key){
   const row=currentRow(), first=data[0]
@@ -159,7 +165,7 @@ function chartHeader(){
   const {date}=currentRow()
   return `<header class="chart-header">
     <button data-step="-1" aria-label="Previous check-in" ${i===0?'disabled':''}>‹</button>
-    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${date===goal.date?'Goal · ':''}${formatDate(date)}</button>
+    <button class="selected-date" data-step="latest" title="Return to latest check-in" aria-live="polite">${formatDate(date)}</button>
     <button data-step="1" aria-label="Next check-in" ${i===selectableRows().length-1?'disabled':''}>›</button>
     <button class="configure" aria-label="Chart settings" aria-haspopup="dialog">
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">

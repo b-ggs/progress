@@ -23,6 +23,11 @@ body{margin:0;font-family:var(--font-sans);background:#17151a;color:#fff}
 .plot{position:relative;flex:1}
 .lines{position:absolute;inset:0}
 .reading{position:absolute;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.goal-value{
+  -webkit-text-fill-color:color-mix(in srgb,currentColor 24%,transparent);
+  -webkit-text-stroke:max(1px,.021em) currentColor;
+  text-shadow:none;
+}
 .r0{color:var(--a);right:7%;top:5%}
 .r1{color:var(--b);left:7%;bottom:5%}
 .value{font:800 min(17vw,27vh)/.87 var(--font-display);letter-spacing:-.018em}

@@ -23,7 +23,7 @@ function drawView(view,app,data,range,unit){
   const mobile=innerWidth<700
   const readings=['weight','fat'].map((key,k)=>`
     <div class="reading r${k}"><div class="value">${reading(key)}<sup>${k?'%':unit}</sup></div>
-    <div class="caption">${k?'Body fat':'Weight'} <span>${change(key)}${k?'%':' '+unit}</span></div>
+    <div class="caption">${readingLabel(key)} <span>${change(key)}${k?'%':' '+unit}</span></div>
     ${records(key)}</div>`).join('')
   app.innerHTML=`<section class="study">${chartHeader()}
     <div class="plot">${readings}</div><div class="months"></div></section>`

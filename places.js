@@ -1,6 +1,6 @@
 window.placesView = (view,root,data,range,unit)=>{
   const small=innerWidth<720
-  const labels=['weight','fat'].map((key,k)=>`<section><span>${k?'Body fat':'Weight'}　${change(key)}${k?'%':' '+unit}</span>
+  const labels=['weight','fat'].map((key,k)=>`<section><span>${readingLabel(key)}　${change(key)}${k?'%':' '+unit}</span>
       <strong>${reading(key)}<small>${k?'%':unit}</small></strong>${records(key)}</section>`).join('')
   root.innerHTML=`<div class="places">
     ${chartHeader()}

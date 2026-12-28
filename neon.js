@@ -42,11 +42,11 @@ window.renderNeon = (root, data, range, unit) => {
     </div>`;
   }
 
-  function readout(key, label, suffix) {
+  function readout(key, suffix) {
     const value = reading(key);
     return `<div class="nv-reading nv-${key}">
-      <div class="nv-label">${label} <span>${change(key)}${key === 'fat'?'%':' '+unit}</span></div>
-      <div class="nv-digits">${value}<span>${value === '—' ? '' : suffix}</span></div>
+      <div class="nv-label">${readingLabel(key)} <span>${change(key)}${key === 'fat'?'%':' '+unit}</span></div>
+      <div class="nv-digits">${value}<small>${value === '—' ? '' : suffix}</small></div>
       ${records(key)}
     </div>`;
   }
@@ -57,8 +57,8 @@ window.renderNeon = (root, data, range, unit) => {
       <div class="nv-grid">${Array.from({length:13}, () => '<i></i>').join('')}</div>
       ${series('weight', historyRows ? 27 : 14)}
       ${series('fat', historyRows ? 53 : 60)}
-      ${readout('weight','Weight',unit)}
-      ${readout('fat','Body fat','%')}
+      ${readout('weight',unit)}
+      ${readout('fat','%')}
       <div class="${historyRows?"timeline":"nv-axis"}">${historyRows?timeTicks().map(tick=>`<span style="left:${100*tick.position}%">${tick.label}</span>`).join(""):data.map((row,i) => `<span style="left:${x(i)}%">${dateText(row.date)}</span>`).join('')}</div>
     </div>
   </section>`;
