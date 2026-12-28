@@ -4,6 +4,8 @@
 @font-face{font-family:Bodoni;font-weight:100 900;src:url(fonts/bodoni-moda.woff2)}
 @font-face{font-family:Anton;src:url(fonts/anton.woff2)}
 @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono.woff2)}
+/* Pull-to-refresh on iOS can leave the header stuck under the status bar. */
+html{overscroll-behavior-y:none}
 body{margin:0;font-family:var(--font-sans);background:#17151a;color:#fff}
 #app{position:relative;min-height:100dvh}
 .study{display:flex;flex-direction:column;height:100dvh;min-height:540px;background:var(--paper);color:var(--type);position:relative;overflow:hidden}
