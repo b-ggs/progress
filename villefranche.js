@@ -25,7 +25,12 @@ function buildVillefranche(scene,width,phone){
   const update=villefrancheLife(life,winter.road,width,phone)
   scene.replaceChildren(villefrancheLayer(winter.art,width,phone),bright,life)
   scene.update=(time,light,changed)=>{
-    if(changed) bright.style.opacity=light
+    if(changed){
+      bright.style.opacity=light
+      const horizon=scene.parentElement
+      horizon.classList.toggle('winter',light<.41)
+      horizon.classList.toggle('dawn',light>=.41 && light<.65)
+    }
     update(light,time)
   }
 }

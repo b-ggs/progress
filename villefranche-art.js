@@ -208,13 +208,18 @@
     const r=randomizer(14)
     let art=''
     const pick=a=>a[Math.floor(r()*a.length)]
-    const pen='#273f4a',paper='#fff9ea', blue='#246680',red='#d35e35'
+    const pen=p?'#273f4a':'#122436',paper=p?'#fff9ea':'#8494a4'
+    const blue=p?'#246680':'#253b50',red=p?'#d35e35':'#45576d'
+    const facades=p?[paper,paper,'#ffc160','#fb9771','#f5dca1','#ef7559']:
+      [paper,paper,'#667889','#526479','#76869a','#58687d']
+    const sea=p?['#64c7c4','#d3eeee','#fcf8e7']:['#324c61','#1b344b','#102136']
     const path=(d,fill='none',width=.8,opacity=1,stroke=pen)=>{
       art+=`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}"/>`
     }
     const group=(x,y,s=1)=>art+='<g transform="translate('+x+' '+y+') scale('+s+')">'
     const end=()=>art+='</g>'
-    const leaves=['#7b9946','#11615a','#406a3e','#bbc44d','#205849']
+    const leaves=p?['#7b9946','#11615a','#406a3e','#bbc44d','#205849']:
+      ['#42566b','#1c3246','#35465c','#516577','#24374b']
     function foliage(x,y,s){
       group(x,y,s)
       const a=pick(leaves)
@@ -231,8 +236,8 @@
     function house(x,y,w,h,columns,floors){
       group(x,y)
       const side=w*.22
-      const paint=pick([paper,paper,'#ffc160','#fb9771','#f5dca1','#ef7559'])
-      const trim=pick([blue,'#2a685c','#77514a'])
+      const paint=pick(facades)
+      const trim=pick(p?[blue,'#2a685c','#77514a']:[blue,'#213547','#293d50'])
       path('M0 0L1 '+(-h)+'l'+side+' -5L'+(w+1)+' '+(3-h)+'L'+w+' -1Z',paint,1)
       path('M-1 -1L1 '+(-h)+'l'+side+' -5L'+side+' 1Z','#5e7587',.9,.68)
       group(0,-h)
@@ -259,8 +264,8 @@
       end()
     }
     art+=`<defs><linearGradient id="${id}sea" x2="0" y2="1">
-      <stop stop-color="#64c7c4"/><stop offset=".43" stop-color="#d3eeee"/><stop offset="1" stop-color="#fcf8e7"/>
-    </linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round" style="filter:saturate(${p*p*1.24}) brightness(${.83+.17*p})">`
+      <stop stop-color="${sea[0]}"/><stop offset=".43" stop-color="${sea[1]}"/><stop offset="1" stop-color="${sea[2]}"/>
+    </linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round">`
     path('M0 598H'+w+'V654H0Z',pen)
     for(let offset=0;offset<w;offset+=600){
       group(offset,0)
@@ -276,7 +281,7 @@
       path('M504 653Q509 612 479 574Q497 585 503 600L533 574 508 611 512 652Z',pen)
       for(let x of offset?[89,198,275,371]:[9,69,127,206]){
         group(x,652,.9+r()*.22)
-        path('M-4 0Q2 -41 -2 -77L3 -77Q9 -46 3 0Z','#765345')
+        path('M-4 0Q2 -41 -2 -77L3 -77Q9 -46 3 0Z',p?'#765345':pen)
         group(0,-78)
         for(let j=0;j<15;j++){
           art+='<g transform="rotate('+(j*21-140)+')">'
@@ -292,7 +297,7 @@
     }
     path('M0 650H'+w+'V669H0Z',paper)
     path('M0 663H'+w+'V900H0Z','url(#'+id+'sea)',0)
-    for(let i=0;i<w/4;i++)path('M'+r()*w+' '+(653+r()*14)+'l2 -5 7 -1 6 6Z',pick([paper,'#cbad8d','#918579']),.79)
+    for(let i=0;i<w/4;i++)path('M'+r()*w+' '+(653+r()*14)+'l2 -5 7 -1 6 6Z',pick(p?[paper,'#cbad8d','#918579']:[paper,'#506175','#3a4d60']),.79)
     end()
     return art
   }

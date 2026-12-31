@@ -29,49 +29,49 @@
       const t=i/100
       edge+='L'+(start+t*length)+' '+(depth(t)-4+Math.sin(t*54)*1.15+r()*2)
     }
-    art+='<path d="'+edge+'V-15H'+start+'Z" fill="#ecdbbe"/><path d="'+edge+'" fill="none" stroke="#fff9e9" stroke-width="3.4" opacity=".82"/>'
+    art+='<path d="'+edge+'V-15H'+start+'Z" fill="var(--sand)"/><path d="'+edge+'" fill="none" stroke="var(--foam)" stroke-width="3.4" opacity=".82"/>'
     for(let i=0;i<length*.94;i++){
       const t=r(),x=start+length*t,h=r()*(depth(t)+6)-10
-      art+='<ellipse cx="'+x+'" cy="'+h+'" rx="'+(.6+r()*1.7)+'" ry=".75" fill="'+['#fefaf1','#998879','#aa9e93','#d2a27e'][i%4]+'"/>'
+      art+='<ellipse cx="'+x+'" cy="'+h+'" rx="'+(.6+r()*1.7)+'" ry=".75" fill="'+['var(--foam)','var(--stone)','var(--wall)','var(--capstone)'][i%4]+'"/>'
     }
     const wall=start+length*.34
-    art+='<path d="M'+wall+' -10L'+width+' -48V6Z" fill="#b5a691" stroke="#716659"/>'
+    art+='<path d="M'+wall+' -10L'+width+' -48V6Z" fill="var(--wall)" stroke="var(--mortar)"/>'
     for(let i=0;i<120;i++){
       const t=r()
-      art+='<path d="M'+(wall+t*(width-wall))+' '+(-10+t*(r()*46-34))+'l4 -1 2 2 -6 1Z" fill="'+(i%2?'#877c72':'#e7d7be')+'"/>'
+      art+='<path d="M'+(wall+t*(width-wall))+' '+(-10+t*(r()*46-34))+'l4 -1 2 2 -6 1Z" fill="'+(i%2?'var(--stone)':'var(--capstone)')+'"/>'
     }
-    art+='<path d="M'+wall+' -11L'+width+' -49" stroke="#fff3d4" stroke-width="4"/><path d="M'+wall+' -10L'+width+' -48" stroke="#524945" stroke-width="3" stroke-dasharray="1 5"/>'
+    art+='<path d="M'+wall+' -11L'+width+' -49" stroke="var(--rail)" stroke-width="4"/><path d="M'+wall+' -10L'+width+' -48" stroke="var(--railing)" stroke-width="3" stroke-dasharray="1 5"/>'
     for(let i=0;i<length/6;i++){
       const t=.10+r()*.90,x=start+t*length
-      art+='<path d="M'+x+' '+(-9+14*t*t+r()*5)+'l-4 -5 7 -4 5 7Z" fill="'+['#787374','#a49882','#e2d2b9'][i%3]+'"/>'
+      art+='<path d="M'+x+' '+(-9+14*t*t+r()*5)+'l-4 -5 7 -4 5 7Z" fill="'+['var(--mortar)','var(--wall)','var(--capstone)'][i%3]+'"/>'
     }
-    art+='<g class="holiday">'
-    function umbrella(t,c){
+    function umbrella(t,c,arrival){
       const x=start+t*length,h=depth(t)*.45
-      art+='<g transform="translate('+x+' '+h+') scale('+(t*.85+.22)+')"><ellipse cx="4" rx="20" ry="3.4" fill="#725a45" opacity=".4"/><path d="M0 0V-23" stroke="#55453e" stroke-width="1.8"/><path d="M-22 -17Q0 -39 22 -17Z" fill="'+c+'"/><path d="M-14 -17Q-9 -26 0 -28Q-4 -25 -5 -17H5Q4 -25 0 -28Q9 -26 14 -17Z" fill="#fff8e0"/></g>'
+      art+='<g data-arrival="'+arrival+'" transform="translate('+x+' '+h+') scale('+(t*.85+.22)+')"><ellipse cx="4" rx="20" ry="3.4" fill="#725a45" opacity=".4"/><path d="M0 0V-23" stroke="#55453e" stroke-width="1.8"/><path d="M-22 -17Q0 -39 22 -17Z" fill="'+c+'"/><path d="M-14 -17Q-9 -26 0 -28Q-4 -25 -5 -17H5Q4 -25 0 -28Q9 -26 14 -17Z" fill="#fff8e0"/></g>'
     }
-    umbrella(.41,'#d55035')
-    umbrella(.59,'#38878a')
-    umbrella(.79,'#c93926')
-    umbrella(.98,'#f59d24')
+    umbrella(.41,'#d55035',.36)
+    umbrella(.59,'#38878a',.12)
+    umbrella(.79,'#c93926',.17)
+    umbrella(.98,'#f59d24',.61)
     if(!phone){
-      umbrella(.52,'#da613e')
-      umbrella(.89,'#19669a')
+      umbrella(.52,'#da613e',.75)
+      umbrella(.89,'#19669a',.49)
     }
     for(let j=0;j<length/13;j++){
       const t=.22+r()*.78,x=start+length*t,h=depth(t)*(.28+.52*r())-3
       const skin=['#a65336','#e89769','#663b30'][j%3]
-      art+='<g transform="translate('+x+' '+h+') scale('+(t*.6+.21)+')"><ellipse rx="7" ry="1.4" fill="#836854" opacity=".52"/><path d="M-3 0L0 -8L3 0M0 -7V-14" stroke="'+skin+'" stroke-width="3"/><circle cy="-17" r="3" fill="'+skin+'"/><path d="M-3 -8h6v4h-6Z" fill="'+['#ca3f29','#17416c','#faf6eb'][j%3]+'"/></g>'
+      const arrival=.14+(j%8)*.1
+      art+='<g data-arrival="'+arrival+'" transform="translate('+x+' '+h+') scale('+(t*.6+.21)+')"><ellipse rx="7" ry="1.4" fill="#836854" opacity=".52"/><path d="M-3 0L0 -8L3 0M0 -7V-14" stroke="'+skin+'" stroke-width="3"/><circle cy="-17" r="3" fill="'+skin+'"/><path d="M-3 -8h6v4h-6Z" fill="'+['#ca3f29','#17416c','#faf6eb'][j%3]+'"/></g>'
     }
-    art+='</g></g>'
+    art+='</g>'
 
     function friends(at,water,scale,arrival,people){
       for(const [offset,dy,facing,torso,skin,hair,suit,pose] of people){
         const x=width*at+offset*scale, y=water+dy
         const k=scale*(1+dy*.008)
-        bathers.push({x,y,arrival,pose})
+        bathers.push({x,y,pose})
         const top=-torso
-        art+='<g class="bather" transform="translate('+x+' '+y+')"><g transform="scale('+k*facing+' '+k+')">'
+        art+='<g class="bather" data-arrival="'+arrival+'" transform="translate('+x+' '+y+')"><g transform="scale('+k*facing+' '+k+')">'
         art+='<ellipse rx="16" ry="3" cy="2" fill="#146b73" opacity=".43"/><path d="M-6 2l2 5 7 1 4 -6M-4 11h7" stroke="'+skin+'" stroke-width="2.6" opacity=".34"/>'
         art+='<g transform="translate(0 '+top+')"><path d="M-6 '+torso+'L-8 2Q-8 0 -3 -1L-2 -5H2L3 -1Q9 0 8 3L6 '+torso+'Z" fill="'+skin+'"/>'
         if(suit)art+='<path d="M-7 1L0 6L7 1L6 '+torso+'H-6Z" fill="'+suit+'"/>'
@@ -83,16 +83,16 @@
         art+='</g></g><path d="M-18 1Q-12 -1 -4 0T15 0M-7 5h11" stroke="#fffef1" stroke-width="1.7" fill="none"/></g></g>'
       }
     }
-    friends(.65,43,1,.49,[
+    friends(.65,43,1,.16,[
       [-21,0,1,15,'#af5936','#382623',null,1],
       [9,-5,-1,12,'#e3996e','#483022','#a22f29',2],
       [26,8,-1,9,'#925036','#2e2420',null,0]
     ])
-    friends(.865,60,1.12,.68,[
+    friends(.865,60,1.12,.43,[
       [-16,3,1,19,'#db8656','#342526',null,0],
       [15,-3,-1,16,'#854631','#281f24','#17475d',1]
     ])
-    friends(.46,24,.7,.78,[
+    friends(.46,24,.7,.65,[
       [-13,2,1,9,'#894629','#25262f','#f4c651',2],
       [13,0,-1,10,'#d7885d','#4b3224',null,0]
     ])
@@ -132,6 +132,25 @@
     })
   }
 
+  // Use explicit SVG colors because some mobile browsers skip filters on groups.
+  const palette={
+    sand:['64778b','ecdbbe'],
+    foam:['92a5b7','fff9e9'],
+    wall:['475c71','b5a691'],
+    mortar:['293a50','716659'],
+    stone:['36495b','877c72'],
+    capstone:['6f8092','e7d7be'],
+    rail:['8c9ba8','fff3d4'],
+    railing:['223245','524945'],
+    body:['8b9ba7','fff8df'],
+    stripe:['38566a','04b4c1'],
+    accent:['637589','ffac21'],
+    sign:['c6d4da','ffda65'],
+    glass:['42576b','719aab'],
+    lamp:['b5c6cc','fff6ae'],
+    tail:['5a4851','b22e23'],
+    wheel:['6d7d8a','bbbfc1']
+  }
   const shades=['1b2c40','293e4f','17293b','2b4156','455468']
   const leaves=['174333','235439','0c4437','426831','85933b']
 
@@ -141,22 +160,21 @@
       <path d="${road}" fill="none"/>
       <g class="coach">
         <ellipse rx="46" ry="3" fill="#142136" opacity=".38"/>
-        <path d="M-44 -5V-21L-40 -32H41Q45 -32 45 -27V-5Z" fill="#fff8df" stroke="#1a3141" stroke-width="1.5"/>
-        <path d="M-44 -13H45V-5H-44Z" fill="#04b4c1"/><path d="M0 -5L23 -14H43L29 -5Z" fill="#ffac21"/>
+        <path d="M-44 -5V-21L-40 -32H41Q45 -32 45 -27V-5Z" fill="var(--body)" stroke="#1a3141" stroke-width="1.5"/>
+        <path d="M-44 -13H45V-5H-44Z" fill="var(--stripe)"/><path d="M0 -5L23 -14H43L29 -5Z" fill="var(--accent)"/>
         <path d="M-43 -15V-22L-40 -30H43V-15Z" fill="#10283a"/>
-        <path d="M-41 -16L-38 -28H-32V-16ZM8 -28h33v11H8Z" fill="#719aab"/>
+        <path d="M-41 -16L-38 -28H-32V-16ZM8 -28h33v11H8Z" fill="var(--glass)"/>
         <path d="M14 -29v13m9 0v-13m9 0v13M-30 -29v23" stroke="#142637" stroke-width="2"/>
-        <text x="-28" y="-19.5" font-family="monospace" font-weight="bold" font-size="7" fill="#ffda65">600 NICE</text>
-        <path d="M-44 -10h5" stroke="#fff6ae" stroke-width="3"/><path d="M42 -11h3" stroke="#b22e23" stroke-width="4"/>
-        ${[-28,28].map(x=>'<circle cx="'+x+'" cy="-5" r="5.8" fill="#16202d"/><circle cx="'+x+'" cy="-5" r="2.6" fill="#bbbfc1"/>').join('')}
+        <text x="-28" y="-19.5" font-family="monospace" font-weight="bold" font-size="7" fill="var(--sign)">600 NICE</text>
+        <path d="M-44 -10h5" stroke="var(--lamp)" stroke-width="3"/><path d="M42 -11h3" stroke="var(--tail)" stroke-width="4"/>
+        ${[-28,28].map(x=>'<circle cx="'+x+'" cy="-5" r="5.8" fill="#16202d"/><circle cx="'+x+'" cy="-5" r="2.6" fill="var(--wheel)"/>').join('')}
       </g>
       <g class="nearby">${roadsideTrees(width)}</g>
     </g>${water(width,phone)}${beachScene(width,phone,bathers)}`
     const track=svg.querySelector('path')
     const bus=svg.querySelector('.coach')
     const trees=svg.querySelector('.nearby')
-    const beach=svg.querySelector('.beach')
-    const holiday=svg.querySelector('.holiday')
+    const arrivals=svg.querySelectorAll('[data-arrival]')
     const glints=svg.querySelector('.glints')
     const ripples=svg.querySelector('.ripples')
     svg.querySelectorAll('.bather').forEach((node,i)=>{
@@ -168,11 +186,11 @@
     return (p,time)=>{
       if(light!==p){
         light=p
-        holiday.style.opacity=clamp((p-.48)*3)
-        beach.style.filter='saturate('+p*p+') brightness('+(.68+.32*p)+')'
-        bus.style.filter='saturate('+(.18+.82*p)+') brightness('+(.82+.18*p)+')'
+        for(const [name,colors] of Object.entries(palette)){
+          svg.style.setProperty('--'+name,mix(p,...colors))
+        }
         leaves.forEach((color,i)=>trees.style.setProperty('--tree'+i,mix(p,shades[i],color)))
-        for(const {node,arrival} of bathers) node.style.opacity=clamp((p-arrival)*9)
+        for(const node of arrivals) node.style.opacity=clamp((p-node.dataset.arrival)*9)
       }
       // Take the grade between the wheel positions so the coach follows the road.
       const distance=length-(length*.48+time*44)%length

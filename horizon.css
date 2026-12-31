@@ -75,3 +75,7 @@
   .villefranche .horizon-chart{inset:79% 10% 6%}
   .villefranche .horizon footer{left:10%;right:10%}
 }
+.villefranche .horizon.winter{
+  --weight:#fff;--fat:#ffe698;--marker-halo:#142337e6;--marker-dot:var(--yellow)
+}
+.villefranche .horizon.dawn{--weight:#041322;--fat:#510e04}
