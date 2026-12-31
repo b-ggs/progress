@@ -1,5 +1,18 @@
 # Agent instructions
 
+## Theme motif
+
+Every theme shares one idea: it is always moving, bleak at the all-time highest weight and beautiful at the lowest. New themes must follow it, whether they portray a scene or abstract art.
+
+- **Constant motion:** Something moves at every weight, even when nobody is touching the page. Scenes have drifting clouds, waves, or birds; abstract themes have rippling strands, traveling pulses, or a moving sheen. Bleak doesn't mean still.
+- **Bleak when heavy:** Drain the color and light, and make the mood cold, stormy, dark, or sparse. Lighthouse is in a storm, Halo Works has lost power, and Afterglow fades to gray. It should still look deliberate and well composed, not broken or disabled.
+- **Nice when light:** Bring in color, light, and life. Lighthouse gets calm seas, sun, and sailboats; Halo Works lights up its city and spins its rings; Strata's layers grow deeper and brighter.
+- **Gradual change:** Follow the shown check-in's position between the all-time highest and lowest weights, so every check-in in between has its own look. Ease between check-ins instead of jumping.
+
+Abstract themes need the same emotional range as scenes. Express it through color, brightness, depth, density, or energy, and go beyond a small shift in tint. The two extremes should be easy to tell apart at a glance.
+
+With reduced motion on, hold the art still but keep the change from bleak to nice.
+
 ## Adding themes
 
 Show new themes as interactive mockups before adding them to the app. Don't add one until it has been picked.
@@ -14,7 +27,7 @@ Show new themes as interactive mockups before adding them to the app. Don't add 
 
 ### Check before showing
 
-- Look at each scene at its heaviest, middle, and lightest states, and at desktop and phone widths.
+- Look at each scene at its heaviest, middle, and lightest states, and at desktop and phone widths. Confirm that it follows the theme motif.
 - Keep readings, chart lines, and date labels legible throughout, especially where the text switches between light and dark.
 - Fix what you find first, and mention anything left unresolved.
 
