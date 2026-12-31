@@ -3,13 +3,13 @@
 A static, browser-based weight and body fat chart. Open `index.html` in a browser. No build or dependencies are required.
 
 - Hover over the chart to preview check-ins and click to select one. On touch screens, drag the chart. The left and right arrow keys also move between check-ins. Select the date or press Escape to return to the latest check-in.
-- Open settings to choose a date range, units, or one of 12 themes. Shift + left or right cycles through themes.
+- Open settings to choose a date range, units, or one of 13 themes. Shift + left or right cycles through themes.
 - Settings preview on the chart as you change them. Press Done or × to keep them, or press Escape to go back.
 - Themes are listed alphabetically. Shuffle picks a random theme and mixes up the list until you reopen settings.
 - Star a theme to make it the default the page opens with. Without a star, it opens with the last theme used. Daily rotation picks a different theme on the first visit each day and takes priority over the default.
 - The downward and upward arrows below each reading mark the all-time low and high. Changes are relative to the start of the selected range.
 - Afterglow, Night Run, Forma, Night Shift, and Strata gain color as weight falls. Night Shift also lights up more windows, and the layers in Strata grow deeper.
-- In Cityscape and Alpine Valley, the sky brightens from night at your all-time highest weight to daylight at your lowest. Lighthouse goes from a storm to calm seas. Halo Works brings a dark city back online as the rings rise and spin faster. Barefoot clears a storm over the beach, Cloudbreak reveals a sunrise above the clouds, and Flyway brings flocks of birds over a marsh at sunset. Turn on reduced motion to keep the scenes still.
+- In Cityscape and Alpine Valley, the sky brightens from night at your all-time highest weight to daylight at your lowest. Lighthouse goes from a storm to calm seas. Halo Works brings a dark city back online as the rings rise and spin faster. Barefoot clears a storm over the beach, Cloudbreak reveals a sunrise above the clouds, and Flyway brings flocks of birds over a marsh at sunset. Villefranche-sur-Mer brings sunshine and beachgoers to a wooded bay as a bus winds along the hillside. Turn on reduced motion to keep the scenes still.
 
 ## Goal
 

@@ -8,7 +8,8 @@ const themes = {
   cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView],
   lighthouse:['Lighthouse',horizonView],
   halo:['Halo Works',horizonView], barefoot:['Barefoot',horizonView],
-  cloudbreak:['Cloudbreak',horizonView], flyway:['Flyway',horizonView]
+  cloudbreak:['Cloudbreak',horizonView], flyway:['Flyway',horizonView],
+  villefranche:['Villefranche-sur-Mer',villefrancheView]
 }
 const ids = Object.keys(themes).sort((a,b)=>themes[a][0].localeCompare(themes[b][0]))
 const formatDate = date => date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})

@@ -54,6 +54,8 @@ body:has(#settings[open]) #app::after{opacity:.35}
 .previews{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-bottom:18px}
 .previews div{position:relative}
 #settings .preview{width:100%;padding:4px 4px 10px;text-align:left;text-indent:5px}
+#settings [data-id="villefranche"] .preview{padding-right:38px;text-wrap:balance}
+#settings [data-id="villefranche"] img{width:calc(100% + 34px)}
 .preview img{width:100%;display:block;border-radius:9px;aspect-ratio:1.6;margin-bottom:10px}
 .preview[aria-pressed=true]{outline:2px solid var(--pink)}
 #settings .star{position:absolute;right:1px;bottom:0;font-size:22px;color:var(--yellow)}

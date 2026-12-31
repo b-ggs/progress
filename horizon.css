@@ -47,3 +47,31 @@
   .horizon strong{font-size:12.5vw}
   .horizon-chart,.horizon footer{left:9%;right:9%}
 }
+
+.villefranche .horizon{
+  background:linear-gradient(#173554 65%,#dfded6 78%);color:#fff;
+  --weight:#122d42;--fat:#8b3016
+}
+.bay,.bay>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.villefranche .horizon article{inset:48px 5% 80%;justify-content:space-between}
+.villefranche .horizon section{color:white}
+.villefranche .horizon section div:first-child::before{
+  content:'';display:inline-block;width:1.2em;height:.3em;margin-right:.5em;
+  vertical-align:middle;background:var(--weight);border:1px solid white;border-radius:1em
+}
+.villefranche .horizon section.fat div:first-child::before{background:var(--fat)}
+.villefranche .horizon strong{font:550 min(7vw,8vh)/1 Archivo;letter-spacing:-.05em}
+.villefranche .horizon-chart{inset:84.5% 6% 5.8%}
+.villefranche .horizon footer{top:96%;color:var(--weight)}
+@media(min-width:700px){
+  #app.villefranche .chart-header{position:absolute;inset:6% 0 auto;justify-content:center}
+  #app.villefranche .configure{position:absolute;right:1%}
+  .villefranche .horizon article{inset:1% 8% 80%;pointer-events:none}
+  .villefranche .horizon section{pointer-events:auto}
+}
+@media(max-width:699px){
+  .villefranche .horizon article{inset:52px 2% 78%;justify-content:space-around}
+  .villefranche .horizon strong{font-size:min(12vw,7vh)}
+  .villefranche .horizon-chart{inset:79% 10% 6%}
+  .villefranche .horizon footer{left:10%;right:10%}
+}

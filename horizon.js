@@ -60,7 +60,13 @@ function transitionHorizon(canvas,view,target){
 }
 
 window.horizonView = (view,root,data,range,unit)=>{
-  const light=weightProgress()
+  const canvas=root.querySelector('.horizon canvas') || document.createElement('canvas')
+  canvas.setAttribute('aria-hidden','true')
+  renderHorizon(view,root,data,unit,canvas)
+  transitionHorizon(canvas,view,weightProgress())
+}
+
+function renderHorizon(view,root,data,unit,scene){
   const keys=['weight','fat']
   const readings=keys.map((key,k)=>`
     <section class="${key}">
@@ -68,16 +74,13 @@ window.horizonView = (view,root,data,range,unit)=>{
       <strong>${reading(key)}<small>${k?'%':unit}</small></strong>
       ${records(key)}
     </section>`).join('')
-  const canvas=root.querySelector('.horizon canvas') || document.createElement('canvas')
-  canvas.setAttribute('aria-hidden','true')
   root.innerHTML=`<div class="horizon">
     ${chartHeader()}
     <article>${readings}</article>
     <div class="horizon-chart"></div>
     <footer></footer>
   </div>`
-  root.firstElementChild.prepend(canvas)
-  transitionHorizon(canvas,view,light)
+  root.firstElementChild.prepend(scene)
 
   const chart=root.querySelector('.horizon-chart')
   const w=chart.clientWidth, h=chart.clientHeight
