@@ -17,6 +17,15 @@ function curve(points,angular,samples){
   return d
 }
 
+// Scores are cubed, so color that follows them crawls at first and races near the lightest.
+// Respace scores above .18 so each pound of fat lost warms the colors about equally, keeping
+// some of the curve so 25% body fat stays gray.
+function afterglowWarmth(score){
+  if(score<=.18) return score
+  const today=Math.cbrt(.18),curve=1.25,start=.18**(1/curve)
+  return (start+(1-start)*(Math.cbrt(score)-today)/(1-today))**curve
+}
+
 let afterglowStart,afterglowTime,afterglowDelay
 function drawView(view,app,data,range,unit){
   if(reducedMotion.matches||!app.querySelector('.waves')){
@@ -71,7 +80,7 @@ function drawWaves(plot,w,h,bands){
   transitionProgress(canvas,(time,progress,changed)=>{
     const severity=sceneTools.severity(progress)
     if(changed){
-      const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${progress*100}%)`
+      const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${afterglowWarmth(progress)*100}%)`
       style.setProperty('--paper',ink('#202125','#2b152e'))
       style.setProperty('--type',ink('#d4d4d4','#ffe1ec'))
       style.setProperty('--a',ink('#ccc5c6','#ffaccd'))
