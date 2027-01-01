@@ -41,10 +41,12 @@ window.villefrancheView=(view,root,data,range,unit)=>{
   scene.setAttribute('aria-hidden','true')
   renderHorizon(view,root,data,unit,scene)
   const phone=scene.clientWidth<700
-  const width=phone?600:Math.max(700,Math.round(900*scene.clientWidth/scene.clientHeight))
-  if(scene.width!==width){
+  const height=phone?1090:900
+  const width=Math.round(height*scene.clientWidth/scene.clientHeight)
+  if(scene.width!==width || scene.height!==height){
     buildVillefranche(scene,width,phone)
     scene.width=width
+    scene.height=height
   }
   transitionProgress(root.firstElementChild,scene.update)
 }
