@@ -53,6 +53,7 @@
   --weight:#122d42;--fat:#8b3016
 }
 .bay,.bay>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bay>svg{will-change:transform}
 .villefranche .horizon article{inset:48px 5% 80%;justify-content:space-between}
 .villefranche .horizon section{color:white}
 .villefranche .horizon section div:first-child::before{

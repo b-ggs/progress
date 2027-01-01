@@ -1,7 +1,7 @@
 {
   const {randomizer,mix,clamp}=sceneTools
 
-  function water(width,phone){
+  function water(layer,width,phone){
     const random=randomizer(73)
     let light='',dark=''
     for(let i=0;i<width/3;i++){
@@ -11,10 +11,14 @@
       if(i%3) light+=mark
       else dark+=mark
     }
-    return `<g transform="translate(0 ${phone?748:668})" fill="none" stroke-width="1.5" stroke-linecap="round">
-      <path class="glints" stroke="#fff9ea" d="${light}"/>
-      <path class="ripples" stroke="#246680" d="${dark}"/>
-    </g>`
+    const top=phone?748:668
+    const make=(name,color,path)=>{
+      const band=layer(top-2,phone?272:184)
+      band.classList.add(name)
+      band.innerHTML=`<path transform="translate(0 ${top})" fill="none" stroke-width="1.5" stroke-linecap="round" stroke="${color}" d="${path}"/>`
+      return band
+    }
+    return {glints:make('glints','#fff9ea',light),ripples:make('ripples','#246680',dark)}
   }
 
   function beachScene(width,phone,bathers){
@@ -154,7 +158,18 @@
   const shades=['1b2c40','293e4f','17293b','2b4156','455468']
   const leaves=['174333','235439','0c4437','426831','85933b']
 
-  window.villefrancheLife=(svg,road,width,phone)=>{
+  window.villefrancheLife=(scene,road,width,height,phone)=>{
+    // Bound each moving layer to its own strip of the illustration.
+    function layer(top,size){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.setAttribute('viewBox',`0 ${top} ${width} ${size}`)
+      svg.setAttribute('preserveAspectRatio','none')
+      svg.style.top=100*top/height+'%'
+      svg.style.height=100*size/height+'%'
+      scene.append(svg)
+      return svg
+    }
+    const svg=layer(phone?444:364,150)
     const bathers=[]
     svg.innerHTML=`<g transform="translate(0 ${phone?80:0})">
       <path d="${road}" fill="none"/>
@@ -170,14 +185,15 @@
         ${[-28,28].map(x=>'<circle cx="'+x+'" cy="-5" r="5.8" fill="#16202d"/><circle cx="'+x+'" cy="-5" r="2.6" fill="var(--wheel)"/>').join('')}
       </g>
       <g class="nearby">${roadsideTrees(width)}</g>
-    </g>${water(width,phone)}${beachScene(width,phone,bathers)}`
+    </g>`
+    const {glints,ripples}=water(layer,width,phone)
+    const beach=layer(phone?700:616,142)
+    beach.innerHTML=beachScene(width,phone,bathers)
     const track=svg.querySelector('path')
     const bus=svg.querySelector('.coach')
     const trees=svg.querySelector('.nearby')
-    const holiday=svg.querySelector('.holiday')
-    const glints=svg.querySelector('.glints')
-    const ripples=svg.querySelector('.ripples')
-    svg.querySelectorAll('.bather').forEach((node,i)=>{
+    const holiday=beach.querySelector('.holiday')
+    beach.querySelectorAll('.bather').forEach((node,i)=>{
       bathers[i].node=node
       bathers[i].arm=node.querySelector('.gesture')
     })
@@ -186,8 +202,9 @@
     return (p,time)=>{
       if(light!==p){
         light=p
+        ripples.style.opacity=.18+.14*p
         for(const [name,colors] of Object.entries(palette)){
-          svg.style.setProperty('--'+name,mix(p,...colors))
+          scene.style.setProperty('--'+name,mix(p,...colors))
         }
         leaves.forEach((color,i)=>trees.style.setProperty('--tree'+i,mix(p,shades[i],color)))
         holiday.style.opacity=clamp((p-.48)*3)
@@ -200,10 +217,9 @@
       const back=track.getPointAtLength(distance+28)
       const angle=Math.atan2(back.y-front.y,back.x-front.x)*180/Math.PI
       bus.setAttribute('transform','translate('+point.x+' '+point.y+') rotate('+angle+')')
-      glints.setAttribute('transform','translate('+12*Math.sin(time*.63)+' 0)')
-      ripples.setAttribute('transform','translate('+9*Math.cos(time*.46)+' 0)')
+      glints.style.transform='translateX('+12*Math.sin(time*.63)+'px)'
+      ripples.style.transform='translateX('+9*Math.cos(time*.46)+'px)'
       glints.style.opacity=(.2+.16*p)*(.8+.2*Math.sin(time*1.4))
-      ripples.style.opacity=.18+.14*p
       wade(bathers,time)
     }
   }
