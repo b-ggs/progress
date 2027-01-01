@@ -13,6 +13,13 @@ Abstract themes need the same emotional range as scenes. Express it through colo
 
 With reduced motion on, hold the art still but keep the change from bleak to nice.
 
+## Scene design
+
+- When given a photo, revisit it during each revision. Preserve what makes the place recognizable, including the terrain, how structures sit in it, and what people actually do there.
+- Fill the whole viewport on desktop and phone. Work the readings and chart into quieter parts of the scene, such as sky and water. Keep the full vertical composition on phones. Extend the surroundings or draw more scenery on wider screens without stretching the art.
+- Build depth with overlapping layers. Let trees and rooftops partly hide roads and moving objects. Keep perspective, scale, and lighting consistent across layers, especially when combining concepts.
+- Favor small, believable moments of life. Let activity build as the scene brightens. Check that the weather and light affect the foreground, distant scenery, and moving details together.
+
 ## Adding themes
 
 Show new themes as interactive mockups before adding them to the app. Don't add one until it has been picked.
@@ -27,12 +34,14 @@ Show new themes as interactive mockups before adding them to the app. Don't add 
 
 ### Check before showing
 
-- Look at each scene at its heaviest, middle, and lightest states, and at desktop and phone widths. Confirm that it follows the theme motif.
+- Check the heaviest, middle, lightest, and latest check-ins on desktop and phone. Include a tall, narrow viewport around 393 × 1024 and a short one around 320 × 568. Look for distorted proportions and clipping.
+- Inspect the art at full size for floating details, exposed background gaps, and seams. Watch moving objects pass behind and emerge from foreground features.
 - Keep readings, chart lines, and date labels legible throughout, especially where the text switches between light and dark.
 - Fix what you find first, and mention anything left unresolved.
 
 ### Present
 
+- Include full-resolution desktop screenshots that can be opened and zoomed on a phone. For comparisons, use the same check-in, viewport, and animation position so the design changes are easy to see.
 - Describe each concept in a sentence or two: what changes, and what makes it worth scrubbing.
 - Point out overlaps with existing themes.
 - Recommend favorites with reasons, then ask which to build.
@@ -40,4 +49,6 @@ Show new themes as interactive mockups before adding them to the app. Don't add 
 ### Build
 
 - After adding the picked themes, check them in the app at desktop, phone, and ultrawide sizes, and confirm that existing themes still render.
+- Check the lighting and motion in Chromium and WebKit. Verify that reduced motion freezes the scene at the selected check-in.
+- Profile idle CPU with motion on and off. Cache expensive static art, isolate moving regions, and aim for 24–30 fps during idle animation. Keep scrubbing responsive.
 - Add a 400 by 250 `previews/<id>.webp` for each theme and update the theme count in `README.md`.
