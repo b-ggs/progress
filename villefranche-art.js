@@ -65,7 +65,7 @@
     for(let x=0;x<w+16;x+=16)canopy(x,ridge(x)+rnd()*10,.5+rnd()*.7,dark,leaf)
     function villa(x,y,w,floors,floorHeight,paint,balcony=false) {
       const h=floors*floorHeight+5, side=Math.round(w*.22), step=w/Math.max(2,Math.round(w/floorHeight*1.24))
-      group('translate('+x+' '+y+')')
+      group(`translate(${x+w+side} ${y}) scale(-1 1)`)
       rect(paint,0,0,w,h)
       path(shadow,w+' 0l'+side+' 4v'+h+'h-'+side)
       rect(shadow,0,0,w,3)
