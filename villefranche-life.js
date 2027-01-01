@@ -45,33 +45,33 @@
       const t=.10+r()*.90,x=start+t*length
       art+='<path d="M'+x+' '+(-9+14*t*t+r()*5)+'l-4 -5 7 -4 5 7Z" fill="'+['var(--mortar)','var(--wall)','var(--capstone)'][i%3]+'"/>'
     }
-    function umbrella(t,c,arrival){
+    art+='<g class="holiday">'
+    function umbrella(t,c){
       const x=start+t*length,h=depth(t)*.45
-      art+='<g data-arrival="'+arrival+'" transform="translate('+x+' '+h+') scale('+(t*.85+.22)+')"><ellipse cx="4" rx="20" ry="3.4" fill="#725a45" opacity=".4"/><path d="M0 0V-23" stroke="#55453e" stroke-width="1.8"/><path d="M-22 -17Q0 -39 22 -17Z" fill="'+c+'"/><path d="M-14 -17Q-9 -26 0 -28Q-4 -25 -5 -17H5Q4 -25 0 -28Q9 -26 14 -17Z" fill="#fff8e0"/></g>'
+      art+='<g transform="translate('+x+' '+h+') scale('+(t*.85+.22)+')"><ellipse cx="4" rx="20" ry="3.4" fill="#725a45" opacity=".4"/><path d="M0 0V-23" stroke="#55453e" stroke-width="1.8"/><path d="M-22 -17Q0 -39 22 -17Z" fill="'+c+'"/><path d="M-14 -17Q-9 -26 0 -28Q-4 -25 -5 -17H5Q4 -25 0 -28Q9 -26 14 -17Z" fill="#fff8e0"/></g>'
     }
-    umbrella(.41,'#d55035',.36)
-    umbrella(.59,'#38878a',.12)
-    umbrella(.79,'#c93926',.17)
-    umbrella(.98,'#f59d24',.61)
+    umbrella(.41,'#d55035')
+    umbrella(.59,'#38878a')
+    umbrella(.79,'#c93926')
+    umbrella(.98,'#f59d24')
     if(!phone){
-      umbrella(.52,'#da613e',.75)
-      umbrella(.89,'#19669a',.49)
+      umbrella(.52,'#da613e')
+      umbrella(.89,'#19669a')
     }
     for(let j=0;j<length/13;j++){
       const t=.22+r()*.78,x=start+length*t,h=depth(t)*(.28+.52*r())-3
       const skin=['#a65336','#e89769','#663b30'][j%3]
-      const arrival=.14+(j%8)*.1
-      art+='<g data-arrival="'+arrival+'" transform="translate('+x+' '+h+') scale('+(t*.6+.21)+')"><ellipse rx="7" ry="1.4" fill="#836854" opacity=".52"/><path d="M-3 0L0 -8L3 0M0 -7V-14" stroke="'+skin+'" stroke-width="3"/><circle cy="-17" r="3" fill="'+skin+'"/><path d="M-3 -8h6v4h-6Z" fill="'+['#ca3f29','#17416c','#faf6eb'][j%3]+'"/></g>'
+      art+='<g transform="translate('+x+' '+h+') scale('+(t*.6+.21)+')"><ellipse rx="7" ry="1.4" fill="#836854" opacity=".52"/><path d="M-3 0L0 -8L3 0M0 -7V-14" stroke="'+skin+'" stroke-width="3"/><circle cy="-17" r="3" fill="'+skin+'"/><path d="M-3 -8h6v4h-6Z" fill="'+['#ca3f29','#17416c','#faf6eb'][j%3]+'"/></g>'
     }
-    art+='</g>'
+    art+='</g></g>'
 
     function friends(at,water,scale,arrival,people){
       for(const [offset,dy,facing,torso,skin,hair,suit,pose] of people){
         const x=width*at+offset*scale, y=water+dy
         const k=scale*(1+dy*.008)
-        bathers.push({x,y,pose})
+        bathers.push({x,y,arrival,pose})
         const top=-torso
-        art+='<g class="bather" data-arrival="'+arrival+'" transform="translate('+x+' '+y+')"><g transform="scale('+k*facing+' '+k+')">'
+        art+='<g class="bather" transform="translate('+x+' '+y+')"><g transform="scale('+k*facing+' '+k+')">'
         art+='<ellipse rx="16" ry="3" cy="2" fill="#146b73" opacity=".43"/><path d="M-6 2l2 5 7 1 4 -6M-4 11h7" stroke="'+skin+'" stroke-width="2.6" opacity=".34"/>'
         art+='<g transform="translate(0 '+top+')"><path d="M-6 '+torso+'L-8 2Q-8 0 -3 -1L-2 -5H2L3 -1Q9 0 8 3L6 '+torso+'Z" fill="'+skin+'"/>'
         if(suit)art+='<path d="M-7 1L0 6L7 1L6 '+torso+'H-6Z" fill="'+suit+'"/>'
@@ -83,16 +83,16 @@
         art+='</g></g><path d="M-18 1Q-12 -1 -4 0T15 0M-7 5h11" stroke="#fffef1" stroke-width="1.7" fill="none"/></g></g>'
       }
     }
-    friends(.65,43,1,.16,[
+    friends(.65,43,1,.49,[
       [-21,0,1,15,'#af5936','#382623',null,1],
       [9,-5,-1,12,'#e3996e','#483022','#a22f29',2],
       [26,8,-1,9,'#925036','#2e2420',null,0]
     ])
-    friends(.865,60,1.12,.43,[
+    friends(.865,60,1.12,.68,[
       [-16,3,1,19,'#db8656','#342526',null,0],
       [15,-3,-1,16,'#854631','#281f24','#17475d',1]
     ])
-    friends(.46,24,.7,.65,[
+    friends(.46,24,.7,.78,[
       [-13,2,1,9,'#894629','#25262f','#f4c651',2],
       [13,0,-1,10,'#d7885d','#4b3224',null,0]
     ])
@@ -174,7 +174,7 @@
     const track=svg.querySelector('path')
     const bus=svg.querySelector('.coach')
     const trees=svg.querySelector('.nearby')
-    const arrivals=svg.querySelectorAll('[data-arrival]')
+    const holiday=svg.querySelector('.holiday')
     const glints=svg.querySelector('.glints')
     const ripples=svg.querySelector('.ripples')
     svg.querySelectorAll('.bather').forEach((node,i)=>{
@@ -190,7 +190,8 @@
           svg.style.setProperty('--'+name,mix(p,...colors))
         }
         leaves.forEach((color,i)=>trees.style.setProperty('--tree'+i,mix(p,shades[i],color)))
-        for(const node of arrivals) node.style.opacity=clamp((p-node.dataset.arrival)*9)
+        holiday.style.opacity=clamp((p-.48)*3)
+        for(const {node,arrival} of bathers) node.style.opacity=clamp((p-arrival)*9)
       }
       // Take the grade between the wheel positions so the coach follows the road.
       const distance=length-(length*.48+time*44)%length
