@@ -47,20 +47,24 @@ function niceBeach(source,background,summer){
 }
 
 function buildNice(scene){
+  // Each photo shows alone after this many pounds of fat lost since a score of .18,
+  // out of the 24 down to the all-time low, and blends with its neighbors in between.
   const stages=[
     [0,'nice-storm.webp'],
-    [.19,'nice-overcast.webp'],
-    [.40,'nice-breaks.webp'],
-    [.62,'nice-warm.webp'],
-    [.86,'nice.webp']
+    [6,'nice-overcast.webp'],
+    [11,'nice-breaks.webp'],
+    [19,'nice-warm.webp'],
+    [24,'nice.webp']
   ]
+  const today=Math.cbrt(.18)
   const photos=stages.map(([,src])=>{
     const image=new Image()
     image.src=src
     return image
   })
+  const crowd=document.createElement('canvas')
   const canvas=document.createElement('canvas')
-  scene.replaceChildren(...photos,canvas)
+  scene.replaceChildren(...photos,crowd,canvas)
 
   // Keep the bend in the beach in view even on narrow screens.
   const w=scene.clientWidth,h=scene.clientHeight
@@ -73,20 +77,15 @@ function buildNice(scene){
       left:-left*scale+'px',top:-top*scale+'px'
     })
   }
-
-  const groups=[]
-  Promise.all(photos.slice(2).map(image=>image.decode())).then(()=>{
-    if(!canvas.isConnected) return
-    for(const i of [2,3]){
-      const beach=niceBeach(photos[4],photos[i],i===3)
-      Object.assign(beach.style,{
-        width:beach.width*scale+'px',height:beach.height*scale+'px',
-        left:(990-left)*scale+'px',top:(552-top)*scale+'px',
-        opacity:photos[i].style.opacity,filter:photos[i].style.filter
-      })
-      photos[i].after(beach)
-      groups[i]=beach
-    }
+  // Browsers paint each photo on whole screen pixels. Give the canvas that same box,
+  // or its copy of the beach lands a fraction of a pixel off the photo beneath it.
+  const snap=value=>Math.round(value*devicePixelRatio)/devicePixelRatio
+  const box=photos[0].getBoundingClientRect(),origin=scene.getBoundingClientRect()
+  crowd.width=1672
+  crowd.height=941
+  Object.assign(crowd.style,{
+    left:snap(box.left)-origin.left+'px',width:snap(box.right)-snap(box.left)+'px',
+    top:snap(box.top)-origin.top+'px',height:snap(box.bottom)-snap(box.top)+'px'
   })
 
   const ctx=canvas.getContext('2d')
@@ -161,7 +160,7 @@ function buildNice(scene){
   }
 
   function water(time,light){
-    ctx.fillStyle=light<.4?'#c9e4f4':'#fffde8'
+    ctx.fillStyle=sceneTools.mix(opacity[2],'c9e4f4','fffde8')
     for(const {x,y,speed} of glints){
       const phase=x*.04+y*.24-time*speed
       const glint=Math.sin(phase)
@@ -283,30 +282,152 @@ function buildNice(scene){
     ctx.stroke()
   }
 
-  // Chart renders detach the images, so keep fade progress outside CSS transitions.
+  // The sand and promenade, where people and loungers sit in different places in each photo.
+  const strand={x:900,y:558,width:560,height:383}
+  function layer(width=strand.width,height=strand.height){
+    const sheet=document.createElement('canvas')
+    sheet.width=width
+    sheet.height=height
+    return sheet.getContext('2d')
+  }
+  const pen=crowd.getContext('2d')
+  pen.translate(strand.x,strand.y)
+  const arrivals=layer()
+  // Each patch of beach crosses over at its own point in the blend, and neighbors close together.
+  const turns=layer(11,8)
+  const turn=sceneTools.randomizer(63)
+  const order=Array.from({length:88},turn)
+  const plates=[],retoned=[]
+
+  const groups=[]
+  Promise.all(photos.map(image=>image.decode())).then(()=>{
+    if(!canvas.isConnected) return
+    for(const i of [2,3]){
+      const beach=niceBeach(photos[4],photos[i],i===3)
+      Object.assign(beach.style,{
+        width:beach.width*scale+'px',height:beach.height*scale+'px',
+        left:(990-left)*scale+'px',top:(552-top)*scale+'px',
+        opacity:photos[i].style.opacity,filter:photos[i].style.filter
+      })
+      photos[i].after(beach)
+      groups[i]=beach
+    }
+    const {x,y,width,height}=strand
+    const tones=[]
+    for(const [i,photo] of photos.entries()){
+      const plate=layer()
+      plate.drawImage(photo,-x,-y)
+      if(groups[i]) plate.drawImage(groups[i],990-x,552-y)
+      plates[i]=plate.canvas
+      // Blur away the people to leave the color of the ground under them.
+      const tone=layer()
+      for(let size=1;size>1/16;size/=2){
+        tone.drawImage(size<1?tone.canvas:plate.canvas,0,0,width*size,height*size,0,0,width*size/2,height*size/2)
+      }
+      tone.drawImage(tone.canvas,0,0,width/16,height/16,0,0,width,height)
+      tones[i]=tone.canvas
+    }
+    // Move a photo's beach to its neighbor's light, keeping its own people: plate - tone + other.
+    function retone(i,other){
+      const half=layer()
+      half.drawImage(tones[i],0,0)
+      half.fillStyle='#00000080'
+      half.fillRect(0,0,width,height)
+      const moved=layer()
+      moved.drawImage(plates[i],0,0)
+      moved.globalAlpha=.5
+      moved.drawImage(tones[other],0,0)
+      moved.globalAlpha=1
+      moved.globalCompositeOperation='difference'
+      moved.drawImage(half.canvas,0,0)
+      moved.globalCompositeOperation='lighter'
+      moved.drawImage(moved.canvas,0,0)
+      return moved.canvas
+    }
+    for(let i=0;i<4;i++) retoned[i]=[retone(i,i+1),retone(i+1,i)]
+    people()
+  })
+
+  // A plain blend would leave everyone on the beach half transparent the whole way between two
+  // photos. Cross each patch over in a shorter span instead, while its light keeps pace with
+  // the rest of the photo so it never parts from the sand around it.
+  let lost=0,brightness=1,saturation=1
+  function people(){
+    const {width,height}=strand
+    pen.clearRect(0,0,width,height)
+    const next=stages.findIndex(([at])=>lost<at)
+    if(!retoned.length || lost<=0 || next<0) return
+    const from=stages[next-1][0],to=stages[next][0]
+    const t=(lost-from)/(to-from)
+    const span=2.5/(to-from)
+    turns.clearRect(0,0,11,8)
+    for(const [i,at] of order.entries()){
+      turns.globalAlpha=sceneTools.clamp((t-at*(1-span))/span)
+      turns.fillRect(i%11,Math.floor(i/11),1,1)
+    }
+    const [leaving,arriving]=retoned[next-1]
+    arrivals.globalCompositeOperation='copy'
+    arrivals.globalAlpha=1
+    arrivals.drawImage(turns.canvas,0,0,width,height)
+    arrivals.globalCompositeOperation='source-in'
+    arrivals.drawImage(arriving,0,0)
+    arrivals.globalCompositeOperation='source-atop'
+    arrivals.globalAlpha=t
+    arrivals.drawImage(plates[next],0,0)
+
+    pen.save()
+    pen.beginPath()
+    // Stay on sand that is dry in both photos, sliding the edge so it never jumps between pairs.
+    for(let k=0;k<17;k++){
+      const edge=i=>Math.max(...shores.slice(Math.max(0,i-1),i+2).map(shore=>shore[k]))
+      pen.lineTo(edge(next-1)+(edge(next)-edge(next-1))*t+6-strand.x,k*24)
+    }
+    pen.lineTo(545,height)
+    pen.lineTo(545,155)
+    pen.lineTo(390,0)
+    pen.clip()
+    pen.drawImage(plates[next-1],0,0)
+    pen.globalAlpha=t
+    pen.drawImage(leaving,0,0)
+    pen.globalAlpha=1
+    pen.drawImage(arrivals.canvas,0,0)
+    // A CSS filter on a canvas is redone every frame, so dim the beach like the photos here.
+    pen.globalCompositeOperation='saturation'
+    pen.globalAlpha=1-saturation
+    pen.fillRect(0,0,width,height)
+    pen.globalCompositeOperation='multiply'
+    pen.globalAlpha=1
+    pen.fillStyle=`hsl(0 0% ${brightness*100}%)`
+    pen.fillRect(0,0,width,height)
+    pen.restore()
+  }
+
+  // Chart renders detach the images, so keep the blend outside CSS transitions.
   const opacity=photos.map(()=>0)
-  let lastFrame,waterOnly,lastTime
+  let lastFrame,waterOnly
   scene.update=(time,light,changed)=>{
     const frame=Math.floor(time*25)
     if(!changed && lastFrame===frame) return
     lastFrame=frame
     const rainfall=Math.max(0,1-light/.29)
-    const elapsed=Math.max(0,Math.min(.05,time-(lastTime??time)))
-    const step=lastTime===undefined || reducedMotion.matches?1:elapsed/.55
-    lastTime=time
-    const stage=stages.findLastIndex(([start])=>light>=start)
-    for(const [i,image] of photos.entries()){
-      const target=i<=stage?1:0
-      if(opacity[i]!==target || !image.style.opacity){
-        opacity[i]+=Math.max(-step,Math.min(step,target-opacity[i]))
-        const a=opacity[i]
-        image.style.opacity=a*a*(3-2*a)
-        if(groups[i]) groups[i].style.opacity=image.style.opacity
+    if(changed){
+      // Dividing first lands on exactly 24 at a score of 1, leaving the best photo alone.
+      lost=24*((Math.cbrt(light)-today)/(1-today))
+      brightness=.84+.16*light
+      saturation=.66+.34*light
+      for(const [i,image] of photos.entries()){
+        const from=stages[i-1]?.[0]
+        opacity[i]=i?sceneTools.clamp((lost-from)/(stages[i][0]-from)):1
+        image.style.opacity=opacity[i]
+        image.style.filter=`brightness(${brightness}) saturate(${saturation})`
+        if(groups[i]){
+          groups[i].style.opacity=opacity[i]
+          groups[i].style.filter=image.style.filter
+        }
       }
-      if(changed && (i===stage || opacity[i]>0 && opacity[i]<1)){
-        image.style.filter=`brightness(${.84+.16*light}) saturate(${.66+.34*light})`
-        if(groups[i]) groups[i].style.filter=image.style.filter
-      }
+      // Ease the beach layer in and out so a photo on its own is only ever the photo.
+      crowd.style.opacity=sceneTools.clamp(Math.min(lost,24-lost))
+      people()
     }
     // Limit repaints to the bay once the rain stops.
     if(waterOnly!==(rainfall===0)){
