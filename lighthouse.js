@@ -7,7 +7,29 @@
   mist.addColorStop(0,'#e7f6ff');mist.addColorStop(.48,'#d6efffb0');mist.addColorStop(1,'#c2e0f000')
   brush.fillStyle=mist;brush.fillRect(0,0,48,48)
 
-  window.paintLighthouse=(ctx,t,{left,top},time)=>{
+  // Most of the change used to land in the few pounds before a score of .75, with little on either side.
+  // Each pair is [pounds lost since a score of .18, pounds at which that look used to appear], spaced
+  // so every pound changes the scene by about the same amount, a little less while it's still stormy.
+  // The looks meet again at 15.37 lb (a score of .6), where the readings switch from light to dark.
+  const pacing=[[0,0],[1,1.6],[2.75,3.87],[6.5,7.71],[11.75,12.65],[15.37,15.37],[20,18.5],[20.7,18.96],[24,24]]
+  const start=Math.cbrt(.18),perPound=(1-start)/24,flip=15.37
+  const poundsLost=score=>(Math.cbrt(score)-start)/perPound
+  function pacedScore(score){
+    if(score<=.18 || score>=1)return score
+    const pounds=poundsLost(score)
+    const i=pacing.findIndex(([at])=>at>=pounds)
+    const [from,fromLook]=pacing[i-1],[to,toLook]=pacing[i]
+    const look=fromLook+(toLook-fromLook)*(pounds-from)/(to-from)
+    return (start+look*perPound)**3
+  }
+
+  window.paintLighthouse=(ctx,score,{left,top},time)=>{
+    const t=pacedScore(score)
+    // Past the flip the storm clouds, boats, and gulls finish ahead of the sky and sea, so the
+    // scene is lively by 20 lb and the last pounds only deepen its color.
+    const past=Math.max(0,poundsLost(score)-flip)
+    const clearing=past?(start+(flip+past*1.3)*perPound)**3:t
+    const arrive=(opacity,delay=0)=>opacity+(1-opacity)*clamp((past-delay)/2.5)
     const random=randomizer(91),storm=1-t,rough=Math.pow(storm,1.25)
     const severity=sceneTools.severity(t),blackout=clamp((severity-.55)/.45)
     ctx.fillStyle=gradient(ctx,top,335,[0,mix(t,'131a2c','26334d','465b7e','9fc8e2','7fcaf0')],[.62,mix(t,'26314a','43516c','7f8ca3','cde4ea','bfe8f6')],[1,mix(t,'3c4a63','6f7789','f3bd8a','ffe6bd','fff5dc')])
@@ -24,11 +46,11 @@
     }
     // The storm ceiling breaks up and lifts out of frame.
     for(let i=0;i<46;i++){
-      const x=random()*800-40,y=top+random()*(235-top),leave=.25+random()*.6,a=clamp((leave-t)/.22),drift=Math.sin(time*.08+i)*10
-      const shade=mix(t*1.4,i%2?'1b2338':'2d3850',i%2?'36445f':'55637f','7e8ba3')
+      const x=random()*800-40,y=top+random()*(235-top),leave=.25+random()*.6,a=clamp((leave-clearing)/.22),drift=Math.sin(time*.08+i)*10
+      const shade=mix(clearing*1.4,i%2?'1b2338':'2d3850',i%2?'36445f':'55637f','7e8ba3')
       if(!a)continue
       ctx.globalAlpha=a*.5
-      for(let j=0;j<5;j++)oval(ctx,x+j*24+drift,y+severity*38-t*(70-top*.3)+Math.sin(j*2+i)*7,34+(i*7+j*13)%26,11+(i*5+j*7)%12,shade)
+      for(let j=0;j<5;j++)oval(ctx,x+j*24+drift,y+severity*38-clearing*(70-top*.3)+Math.sin(j*2+i)*7,34+(i*7+j*13)%26,11+(i*5+j*7)%12,shade)
     }
     for(let i=0;i<8;i++){
       const x=random()*720,y=262+random()*46
@@ -80,8 +102,9 @@
       ctx.globalAlpha=1
     }
     for(let i=0;i<4;i++)wave(i)
-    const boats=clamp((t-.58)*3.4)
-    if(boats)for(const [x,y,s,c] of [[92,340,.55,'#fff'],[330,346,.8,'#fff6e8'],[392,337,.4,'#fff'],[282,372,1.35,'#ff8f6b']]){
+    const faint=clamp((Math.min(t,.6)-.58)*3.4)
+    if(faint)for(const [x,y,s,c,delay] of [[92,340,.55,'#fff',.7],[330,346,.8,'#fff6e8',1.4],[392,337,.4,'#fff',0],[282,372,1.35,'#ff8f6b',2.1]]){
+      const boats=arrive(faint,delay)
       ctx.globalAlpha=boats;ctx.save();ctx.translate(x+left*.35+Math.sin(time*.12+x)*7,y);ctx.scale(s,s);ctx.rotate(Math.sin(time*.8+x)*.03)
       shape(ctx,'#ffffff',' M1 -34L1 -4H20Z');shape(ctx,c,'M-1 -30L-1 -4H-14Z');shape(ctx,'#2f4d68','M-16 -2H20L14 5H-11Z')
       ctx.globalAlpha=boats*.25;ctx.fillStyle='#fff';ctx.fillRect(-14,7,30,2);ctx.restore()
@@ -177,7 +200,7 @@
       streaks(random,190,rain*(.38-severity*.14))
       if(severity)streaks(randomizer(317),500,severity*.24)
     }
-    const gulls=clamp((t-.5)*3)
+    const gulls=arrive(clamp((Math.min(t,.6)-.5)*3))
     ctx.globalAlpha=gulls;ctx.strokeStyle='#40566e';ctx.lineWidth=1.4
     for(const [x,y,s] of [[470,290,1],[494,302,.7],[446,308,.6]]){
       const f=Math.sin(time*2.4+x)*1.8*s,gx=x+Math.sin(time*.25+x)*12
