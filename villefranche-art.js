@@ -101,11 +101,11 @@
       end()
     }
     s+='</defs>'
-    function grove(x,y,radius,count,z){
+    function grove(x,y,radius,count,z,random=rnd){
       for(let i=0;i<count;i++){
-        const u=x+(rnd()-.5)*radius,v=y+(rnd()-.5)*radius*.63
-        const c=Math.floor(rnd()*4)
-        const height=.95+rnd()*.69,size=z*(.45+rnd()*.65)
+        const u=x+(random()-.5)*radius,v=y+(random()-.5)*radius*.63
+        const c=Math.floor(random()*4)
+        const height=.95+random()*.69,size=z*(.45+random()*.65)
         s+='<use href="#'+id+'tree'+c+'" transform="translate('+u+' '+v+') scale('+size+' '+height*size+')"/>'
       }
     }
@@ -139,14 +139,23 @@
       grove(x,362+8*Math.sin(x/53),42,8,.92)
       if(Math.sin(x/27)>.1)grove(x,339,35,7,.85)
     }
+    const undergrowth=randomizer(823)
     for(let x=5;x<w;x+=125+rnd()*81){
       let y=337+rnd()*29
       villa(x,y,49+rnd()*44,3,11,rnd()>.35?sun:cream,true)
       grove(x+2,y+29,47,8,.95)
     }
+    const route=x=>452-32*x/w+5*Math.sin(x/104)
+    for(let x=0;x<w+12;x+=15){
+      for(let y=382+8*Math.sin(x/65);y<route(x);y+=19)grove(x,y,24,4,.94,undergrowth)
+    }
     for(let x=-15;x<w;x+=52+rnd()*45){
       let y=372+rnd()*34
-      villa(x,y,31+rnd()*31,3,13,facades[Math.floor(rnd()*5)],rnd()>.62)
+      const width=31+rnd()*31
+      villa(x,y,width,3,13,facades[Math.floor(rnd()*5)],rnd()>.62)
+      for(let u=x;u<=x+width*1.22;u+=12){
+        grove(u,Math.min(y+44,route(u)-10),14,3,.94,undergrowth)
+      }
       grove(x+51,y+30,32,9,.98)
       if(rnd()>.5){
         group('translate('+(x+49)+' '+(y+13)+')')
@@ -155,7 +164,6 @@
         end()
       }
     }
-    const route=x=>452-32*x/w+5*Math.sin(x/104)
     for(let x=0;x<w;x+=16)grove(x,route(x)-9,24,4,.65)
     let road='M-60 '+route(-60)
     for(let x=-48;x<w+84;x+=12)road+='L'+x+' '+route(x)
