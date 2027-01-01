@@ -194,7 +194,8 @@
     for(let x=0;x<w+18;x+=12){
       const y=route(x)
       grove(x,y+40,32,7,1)
-      if(Math.cos(x/38+.25)>.03)grove(x,y+15,30,9,1.02)
+      // Keep the lane clear here. Trees that overhang it are drawn in front of the bus.
+      if(Math.cos(x/38+.25)>.03)grove(x,y+26,20,9,.78)
     }
     for(let x=-8;x<w;x+=55+rnd()*53){
       const y=route(x)+9+rnd()*32

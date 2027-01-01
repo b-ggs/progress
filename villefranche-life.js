@@ -198,6 +198,8 @@
       bathers[i].arm=node.querySelector('.gesture')
     })
     const length=track.getTotalLength()
+    const busScale=.42
+    const halfWheelbase=28*busScale
     let light
     return (p,time)=>{
       if(light!==p){
@@ -213,10 +215,10 @@
       // Take the grade between the wheel positions so the coach follows the road.
       const distance=length-(length*.48+time*44)%length
       const point=track.getPointAtLength(distance)
-      const front=track.getPointAtLength(distance-28)
-      const back=track.getPointAtLength(distance+28)
+      const front=track.getPointAtLength(distance-halfWheelbase)
+      const back=track.getPointAtLength(distance+halfWheelbase)
       const angle=Math.atan2(back.y-front.y,back.x-front.x)*180/Math.PI
-      bus.setAttribute('transform','translate('+point.x+' '+point.y+') rotate('+angle+')')
+      bus.setAttribute('transform',`translate(${point.x} ${point.y}) rotate(${angle}) scale(${busScale})`)
       glints.style.transform='translateX('+12*Math.sin(time*.63)+'px)'
       ripples.style.transform='translateX('+9*Math.cos(time*.46)+'px)'
       glints.style.opacity=(.2+.16*p)*(.8+.2*Math.sin(time*1.4))
