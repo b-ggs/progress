@@ -7,6 +7,7 @@ const themes = {
   strata:['Strata',prismView],
   cityscape:['Cityscape',horizonView], alpine:['Alpine Valley',horizonView],
   lighthouse:['Lighthouse',horizonView],
+  nice:['Nice',niceView],
   villefranche:['Villefranche-sur-Mer',villefrancheView]
 }
 const ids = Object.keys(themes).sort((a,b)=>themes[a][0].localeCompare(themes[b][0]))
