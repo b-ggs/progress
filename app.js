@@ -90,17 +90,23 @@ function currentIndex(){
 function currentRow(){
   return selectableRows()[currentIndex()]
 }
-function weightProgress(){
-  const weights=allRows.map(row=>row.kg)
-  const high=Math.max(...weights),low=Math.min(...weights)
-  return high===low ? .5 : Math.max(0,Math.min(1,(high-currentRow().kg)/(high-low)))
+function fatMass(row){
+  // A new check-in without body fat has nothing to interpolate to, so use the last reading.
+  const fat=row.fat ?? interpolate(row,'fat') ?? allRows.findLast(other=>other.fat!==null).fat
+  return row.kg*fat/100
+}
+// Where the shown check-in falls between the most (0) and least (1) fat mass on record.
+function sceneProgress(){
+  const masses=allRows.map(fatMass)
+  const high=Math.max(...masses),low=Math.min(...masses)
+  return high===low ? .5 : Math.max(0,Math.min(1,(high-fatMass(currentRow()))/(high-low)))
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 reducedMotion.addEventListener('change',render)
 // Keep the displayed progress across chart rebuilds, including rapid hover changes.
 let displayedProgress,progressTime
 function transitionProgress(element,paint){
-  const target=weightProgress()
+  const target=sceneProgress()
   if(displayedProgress===undefined || reducedMotion.matches) displayedProgress=target
   let previous
   function frame(now){
