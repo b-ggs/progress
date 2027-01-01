@@ -96,10 +96,11 @@ function fatMass(row){
   return row.kg*fat/100
 }
 // Where the shown check-in falls between the most (0) and least (1) fat mass on record.
+// Cubing keeps 25% body fat and up gloomy, saving the nicest scenes for the leanest check-ins.
 function sceneProgress(){
   const masses=allRows.map(fatMass)
   const high=Math.max(...masses),low=Math.min(...masses)
-  return high===low ? .5 : Math.max(0,Math.min(1,(high-fatMass(currentRow()))/(high-low)))
+  return high===low ? .5 : Math.max(0,Math.min(1,(high-fatMass(currentRow()))/(high-low)))**3
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 reducedMotion.addEventListener('change',render)

@@ -44,12 +44,14 @@ window.paintHorizon=(ctx,city,t,time)=>{
   }
 
   const sky=ctx.createLinearGradient(0,top,0,166)
-  sky.addColorStop(0,tone('252859','696eb1','9499df','87c5ec','76cdef'))
-  sky.addColorStop(.76,tone('4d528f','c899cf','ffb6ae','ffddd0','b8ebf2'))
-  sky.addColorStop(1,tone('928ac6','f6acb0','ffbd88','ffe4aa','fff6d9'))
+  sky.addColorStop(0,tone('191e29','333b48','9499df','87c5ec','76cdef'))
+  sky.addColorStop(.76,tone('343b48','5b636f','ffb6ae','ffddd0','b8ebf2'))
+  sky.addColorStop(1,tone('4b535f','7b828a','ffbd88','ffe4aa','fff6d9'))
   rect(0,top,720,248-top,sky)
 
-  const night=Math.max(0,1-2*t)
+  // Rain and heavy cloud hold through 25% body fat, then clear toward the goal.
+  const storm=sceneTools.clamp((.42-t)/.12)
+  const night=Math.max(0,1-2*t)*(1-storm)
   for(let i=0;i<144;i++){
     ctx.globalAlpha=night*(.75+.25*Math.sin(time*(1+i%4*.3)+i*13))
     disc(random()*720,top+random()*(130-top),random()*.95,'#fffae9')
@@ -63,9 +65,10 @@ window.paintHorizon=(ctx,city,t,time)=>{
   glow.addColorStop(0,'#fff5c4ed')
   glow.addColorStop(.42,'#ffd47977')
   glow.addColorStop(1,'#ffdd9900')
+  ctx.globalAlpha=1-storm
   rect(0,top,720,248-top,glow)
   disc(sunX,sunY,22,'#fffedf')
-  ctx.globalAlpha=.08+t*.64
+  ctx.globalAlpha=(.08+t*.64)*(1-storm)
   ctx.fillStyle='#fffaf1'
   for(let i=0;i<13;i++){
     const x=(random()*820+30+time*(3+i%4*.9))%850-120,y=48+random()*80
@@ -76,17 +79,54 @@ window.paintHorizon=(ctx,city,t,time)=>{
     }
   }
   ctx.globalAlpha=1
+  if(storm)stormClouds()
 
-  const far=tone('565991','9486bd','d799a5','abb7da','a4cfde')
-  const mid=tone('393e74','605c95','977fa2','819dc2','78abc4')
-  const dark=tone('1c254b','343965','514e7c','516f93','467891')
-  const snow=tone('a5b2e2','ffbfb9','ffe5bf','fff9e7','fffff5')
+  const far=tone('3a424f','565f6b','d799a5','abb7da','a4cfde')
+  const mid=tone('2a313c','414a56','977fa2','819dc2','78abc4')
+  const dark=tone('151a22','252c37','514e7c','516f93','467891')
+  const snow=tone('6d7682','8b939c','ffe5bf','fff9e7','fffff5')
+
+  function stormClouds(){
+    const random=sceneTools.randomizer(317)
+    const light=tone('3b4350','626b77','d7a5ac'),shade=tone('232935','3d4551','a58aa8')
+    for(let i=0;i<30;i++){
+      const y=top+(i+random())/30*(118-top)
+      const x=(random()*1080+time*(3+i%4*1.6))%1080-180
+      ctx.globalAlpha=storm*(.3+.25*random())
+      ctx.fillStyle=i%3?shade:light
+      ctx.beginPath()
+      for(let j=0;j<5;j++){
+        const puffX=x+j*38,puffY=y-random()*12,radius=34+random()*40
+        ctx.moveTo(puffX+radius,puffY)
+        ctx.ellipse(puffX,puffY,radius,9+random()*13,0,0,2*Math.PI)
+      }
+      ctx.fill()
+    }
+    ctx.globalAlpha=1
+  }
+
+  function rain(){
+    const random=sceneTools.randomizer(91)
+    const height=248-top
+    ctx.beginPath()
+    for(let i=0;i<210;i++){
+      const speed=230+random()*130,length=8+random()*9
+      const y=top+(random()*height+time*speed)%height
+      const x=random()*760-(y-top)*.18%40
+      ctx.moveTo(x,y)
+      ctx.lineTo(x-length*.18,y+length)
+    }
+    ctx.globalAlpha=.34*storm
+    ctx.lineWidth=.7
+    ctx.strokeStyle='#cfd9e4'
+    ctx.stroke()
+  }
 
   function cityscape(){
     path(far,'M260 168 Q355 145 386 106 L404 105 Q439 143 524 165Z')
     path(snow,'M365 126L386 106L404 105L425 125L406 116L408 123L393 114L386 120L383 116Z')
-    const warm=tone('ffd88d','fff2b8','fff1c8')
-    const cool=tone('bbceff','ffc4ab','a1cfda')
+    const warm=tone('c9a468','fff2b8','fff1c8')
+    const cool=tone('5d6876','ffc4ab','a1cfda')
     for(const [layer,color] of [far,mid,dark].entries()){
       for(let x=-5;x<720;){
         const size=9+random()*22
@@ -109,7 +149,7 @@ window.paintHorizon=(ctx,city,t,time)=>{
       }
     }
 
-    rect(0,195,720,53,tone('373f79','817cb6','e8a7aa','92c4dd','78d3db'))
+    rect(0,195,720,53,tone('262d38','464f5b','e8a7aa','92c4dd','78d3db'))
     for(let i=0;i<650;i++){
       const x=random()*720,y=196+random()*52
       const wave=Math.sin(time*(.9+i%5*.2)+y*3+x*.08)
@@ -162,18 +202,18 @@ window.paintHorizon=(ctx,city,t,time)=>{
     path(snow,'M106 104L116 97L141 102L212 25L237 67L252 73L288 113L244 82L253 99L223 72L211 42L200 84L195 68L168 105L174 86L139 113Z')
     path(snow,'M299 124L325 111L361 134L326 121L321 128L315 123Z')
 
-    const pine=tone('1d2e52','374469','51617e','42777e','34796e')
+    const pine=tone('141c22','26323a','51617e','42777e','34796e')
     path(pine,'M0 133Q87 130 215 173T490 166L720 94V248H0Z')
     for(let i=0;i<190;i++){
       const x=random()*720,y=175-66*((x-351)/370)**2+random()*20
       path(pine,`M${x} ${y}l4 23h-8Z`)
     }
-    path(tone('435384','696f99','88a29b','80c2a2','84d5ae'),'M0 181Q290 229 720 131V248H0Z')
-    path(tone('304468','565d88','849677','afd98b','c5e88e'),'M0 157Q260 174 585 248H0Z')
-    path(tone('8494c0','ffc692','fff0c1'),'M460 248Q382 224 457 213Q518 203 425 190Q541 201 465 216Q410 227 497 248Z')
+    path(tone('2b353c','434f54','88a29b','80c2a2','84d5ae'),'M0 181Q290 229 720 131V248H0Z')
+    path(tone('212b31','37444a','849677','afd98b','c5e88e'),'M0 157Q260 174 585 248H0Z')
+    path(tone('545d66','757b80','ffc692','ffdba9','fff0c1'),'M460 248Q382 224 457 213Q518 203 425 190Q541 201 465 216Q410 227 497 248Z')
 
-    const roof=tone('714e74','df7877','ef8263')
-    const windows=tone('ffce83','fff8c6','546a80')
+    const roof=tone('3f3a42','6b5459','df7877','e77d6d','ef8263')
+    const windows=tone('c79a5c','fff8c6','546a80')
     const shift=left*.45
     for(const [x,y,scale] of [[530-shift,190+shift*.2,.7],[590-shift,172+shift*.2,.48],[292,201,1]]){
       ctx.save()
@@ -205,7 +245,7 @@ window.paintHorizon=(ctx,city,t,time)=>{
       path(pine,'M0 -82L10 -48L5 -51L16 -28L9 -31L22 0H-22L-10 -31L-16 -27L-5 -51L-10 -48Z')
       ctx.restore()
     }
-    ctx.globalAlpha=t
+    ctx.globalAlpha=t*(1-storm)
     for(let i=0;i<190;i++){
       const x=random()*429,y=210+random()*38
       disc(x+1.8*Math.sin(time*1.6-x*.06+y*.12),y,random()*1.6,i%3?'#fff9f0':'#ff9682')
@@ -223,7 +263,7 @@ window.paintHorizon=(ctx,city,t,time)=>{
   if(city)cityscape()
   else valley()
 
-  const visibility=city?sceneTools.clamp((t-.36)/.14):1
+  const visibility=city?sceneTools.clamp((t-.36)/.14):1-storm
   if(visibility){
     ctx.globalAlpha=.85*visibility
     const flock=left-16+(time*18+width*.55)%(width+106)
@@ -233,6 +273,7 @@ window.paintHorizon=(ctx,city,t,time)=>{
       path(dark,`M${x-6} ${y-wing}q3 -1 6 ${wing}q3 ${-wing-1} 6 ${-wing}`,1.4)
     }
   }
+  if(storm)rain()
 
   ctx.restore()
 }

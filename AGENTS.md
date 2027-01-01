@@ -7,9 +7,25 @@ Every theme shares one idea: it is always moving, bleak at the all-time highest 
 - **Constant motion:** Something moves at every check-in, even when nobody is touching the page. Scenes have drifting clouds, waves, or birds; abstract themes have rippling strands, traveling pulses, or a moving sheen. Bleak doesn't mean still.
 - **Bleak when heavy:** Drain the color and light, and make the mood cold, stormy, dark, or sparse. Lighthouse is in a storm and Afterglow fades to gray. It should still look deliberate and well composed, not broken or disabled.
 - **Nice when light:** Bring in color, light, and life. Lighthouse gets calm seas, sun, and sailboats; Strata's layers grow deeper and brighter.
-- **Gradual change:** Follow the shown check-in's position between the all-time highest and lowest fat mass, using `sceneProgress()` in `app.js`, so every check-in in between has its own look. Ease between check-ins instead of jumping.
+- **Gradual change:** Follow the shown check-in's position between the all-time highest and lowest fat mass, using `sceneProgress()` in `app.js`, which is curved to stay gloomy at 25% body fat and above, so every check-in in between has its own look. Ease between check-ins instead of jumping.
 
 Abstract themes need the same emotional range as scenes. Express it through color, brightness, depth, density, or energy, and go beyond a small shift in tint. The two extremes should be easy to tell apart at a glance.
+
+### Mood ranges
+
+Build each theme around these ranges of the `sceneProgress()` score. The body fat figures are approximate because the score also depends on weight.
+
+| Score | Body fat | Mood | Nice, as an example |
+|---|---|---|---|
+| 0–0.19 | 26% and up | Bleakest: dark, stormy, or drained of color | Full storm, empty beach |
+| 0.19–0.40 | 23–27% | Still gloomy, easing slightly | Overcast |
+| 0.40–0.62 | 21–23% | Improving, with plenty left to gain | Clouds breaking, first beachgoers |
+| 0.62–0.86 | 18–21% | Warm and lively | Warm light, busier beach |
+| 0.86–1 | Under 18% | The best the theme has to offer | Full sun |
+
+- 25% body fat should feel dissatisfying. Check-ins there score up to about 0.30, so keep everything below that bleak, without a pretty sunrise or cheerful color.
+- The current goal (190 lb at 22%) scores about 0.43. It's a milestone, not the ideal, so make it a clear step up from the gloom and save the best scenery for leaner check-ins.
+- These are guideposts, not a fixed number of steps. Add intermediate states within or between the ranges when a theme needs them, and blend between states.
 
 With reduced motion on, hold the art still but keep the change from bleak to nice.
 
