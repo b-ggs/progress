@@ -15,6 +15,8 @@
 .strata .picked{color:var(--ink);--marker-halo:#fffbed;--marker-dot:currentColor}
 .strata .prism{background:#f9f3e5;color:var(--ink)}
 .strata .prism article{background:repeating-linear-gradient(45deg,transparent 0 22px,#7a52741c 22px 23px),repeating-linear-gradient(-45deg,transparent 0 22px,#7a52741c 22px 23px)}
+.strata .prism{position:relative;isolation:isolate}
+.strata .prism::before{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--grime);background:radial-gradient(ellipse at 48% 17%,transparent 30%,#17273566 100%),radial-gradient(ellipse at 0 65%,#29334055,transparent 36%),radial-gradient(ellipse at 95% 40%,#29334044,transparent 27%)}
 .strata .prism header{border-bottom:2px solid}
 .strata .prism header b{font:900 38px Archivo;letter-spacing:-.075em}
 .strata .prism nav div{border:1.5px solid}

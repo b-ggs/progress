@@ -33,6 +33,7 @@ function posterView(view,root,data,range,unit){
   drawFolds(canvas,w,h,series)
 }
 
+let foldTime=0,lastFoldPaint=0
 function drawFolds(canvas,w,h,[weights,fat]){
   const weight=weights.filter(({x})=>x>=fat[0].x&&x<=fat.at(-1).x)
   const scale=Math.min(devicePixelRatio,2)
@@ -43,9 +44,11 @@ function drawFolds(canvas,w,h,[weights,fat]){
   ctx.lineWidth=.9
   const styles=getComputedStyle(canvas)
   const pink=styles.getPropertyValue('--pink'),sky=styles.getPropertyValue('--sky')
+  const random=sceneTools.randomizer(71)
   const strands=Array.from({length:53},(_,i)=>{
     const v=(i+1)/54
-    return {v,span:h*Math.sin(v*Math.PI),ink:`color-mix(in srgb,${pink},${sky} ${v*100}%)`}
+    const strength=i%7===3?1.2:.04+.85*random()**1.5
+    return {v,strength,slack:.6+random()*.6,span:h*Math.sin(v*Math.PI),ink:`color-mix(in srgb,${pink},${sky} ${v*100}%)`}
   })
   // Interpolate missing body fat check-ins along the lower edge.
   const lower=weight.map(({x})=>{
@@ -57,14 +60,24 @@ function drawFolds(canvas,w,h,[weights,fat]){
   })
   animateTheme(canvas,(time,progress)=>{
     ctx.clearRect(0,0,w,h)
-    for(const {v,span,ink} of strands){
+    const severity=sceneTools.severity(progress)
+    const lift=(.68+.39*progress)*(1-.94*severity)**1.7
+    const tear=sceneTools.clamp((severity-.28)/.72)
+    // Advance from the last frame so changing speed never jumps the folds ahead.
+    foldTime=reducedMotion.matches?0:foldTime+(time-lastFoldPaint)*(1-.64*severity)
+    lastFoldPaint=time
+    for(const {v,strength,slack,span,ink} of strands){
+      const opacity=sceneTools.clamp(1+(strength-severity)*7)
+      if(!opacity) continue
       const ys=weight.map(({x,y},i)=>{
-        const phase=x/w*11+v*4-time*.91
-        const bend=Math.sin(phase)*.084+Math.sin(phase*1.5-v*9+time*2.1)*.027
-        return y+(lower[i]-y)*v+span*bend*(.68+.39*progress)
+        const phase=x/w*11+v*4-foldTime*.91
+        const bend=Math.sin(phase)*.084+Math.sin(phase*1.5-v*9+foldTime*2.1)*.027
+        const sag=severity*slack*v*(1-v)*(.42-.34*Math.cos(x/w*12))
+        return y+(lower[i]-y)*(v+sag)+span*bend*lift
       })
       ctx.strokeStyle=ink
-      ctx.globalAlpha=.62+.16*Math.cos(11*v-time*1.3)
+      ctx.globalAlpha=(.62+.16*Math.cos(11*v-foldTime*1.3))*opacity
+      ctx.setLineDash(tear?[w*(.24+v*.18),w*.13*tear*slack]:[])
       ctx.beginPath()
       ctx.moveTo(weight[0].x,ys[0])
       for(let i=1;i<weight.length;i++){

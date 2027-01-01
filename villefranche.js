@@ -29,6 +29,7 @@ function buildVillefranche(scene,width,height,phone){
   const dark=villefrancheLayer(scene,winter.art,width,phone)
   const bright=villefrancheLayer(scene,summer.art,width,phone)
   scene.replaceChildren(dark,bright)
+  let shutters
   const update=villefrancheLife(scene,winter.road,width,height,phone)
   let lastFrame
   scene.update=(time,light,changed)=>{
@@ -37,6 +38,12 @@ function buildVillefranche(scene,width,height,phone){
     lastFrame=frame
     if(changed){
       bright.style.opacity=light
+      const closed=sceneTools.clamp((sceneTools.severity(light)-.22)*2)
+      if(closed && !shutters){
+        shutters=villefrancheLayer(scene,villefrancheShutters(width),width,phone)
+        bright.after(shutters)
+      }
+      if(shutters) shutters.style.opacity=closed
       const horizon=scene.parentElement
       horizon.classList.toggle('winter',light<.41)
       horizon.classList.toggle('dawn',light>=.41 && light<.65)

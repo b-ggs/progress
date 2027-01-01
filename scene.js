@@ -1,6 +1,9 @@
 // Scenes are drawn on a 720 by 480 grid whose lower half sits below the chart.
 window.sceneTools={
   clamp:value=>Math.max(0,Math.min(1,value)),
+  // How far a sceneProgress() score falls below .18, from 0 there to 1 at the all-time high.
+  // The cube root undoes the curve in sceneProgress() so the worst check-ins spread out evenly.
+  severity:progress=>sceneTools.clamp(1-Math.cbrt(progress/.18)),
   randomizer(seed){
     return ()=>(seed=seed*16807%2147483647)/2147483647
   },

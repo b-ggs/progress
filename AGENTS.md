@@ -17,13 +17,14 @@ Build each theme around these ranges of the `sceneProgress()` score. The body fa
 
 | Score | Body fat | Mood | Nice, as an example |
 |---|---|---|---|
-| 0–0.19 | 26% and up | Bleakest: dark, stormy, or drained of color | Full storm, empty beach |
-| 0.19–0.40 | 23–27% | Still gloomy, easing slightly | Overcast |
+| 0–0.18 | 26% and up | Bleak at the top of the range, and clearly worse toward 0 | Full storm, empty beach |
+| 0.18–0.40 | 23–27% | Still gloomy, easing slightly | Overcast |
 | 0.40–0.62 | 21–23% | Improving, with plenty left to gain | Clouds breaking, first beachgoers |
 | 0.62–0.86 | 18–21% | Warm and lively | Warm light, busier beach |
 | 0.86–1 | Under 18% | The best the theme has to offer | Full sun |
 
 - 25% body fat should feel dissatisfying. Check-ins there score up to about 0.30, so keep everything below that bleak, without a pretty sunrise or cheerful color.
+- Scores below 0.18 need visibly worse states, not just a slightly darker version of the same scene. 26%, 30%, and 38% body fat should be easy to tell apart. The curve squeezes these check-ins together (30% scores about 0.08), so drive these states with `sceneTools.severity(progress)`, which rises evenly from 0 at a score of 0.18 to 1 at the all-time high. Keep 0.18 fixed instead of tying it to the latest check-in.
 - The current goal (190 lb at 22%) scores about 0.43. It's a milestone, not the ideal, so make it a clear step up from the gloom and save the best scenery for leaner check-ins.
 - These are guideposts, not a fixed number of steps. Add intermediate states within or between the ranges when a theme needs them, and blend between states.
 

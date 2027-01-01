@@ -115,7 +115,7 @@ function transitionProgress(element,paint){
     const elapsed=Math.max(0,Math.min(32,now-(progressTime??now)))
     progressTime=now
     const remaining=(target-displayedProgress)*Math.exp(-elapsed/180)
-    displayedProgress=Math.abs(remaining)<.001?target:target-remaining
+    displayedProgress=Math.abs(remaining)<1e-6?target:target-remaining
     paint(reducedMotion.matches?0:now/1000,displayedProgress,previous!==displayedProgress)
     previous=displayedProgress
     if(!reducedMotion.matches) requestAnimationFrame(frame)

@@ -186,15 +186,99 @@ function buildNice(scene){
     boat(far,544,.59,boats*Math.min(1,(860-far)/70),time)
   }
 
-  function rain(time,amount){
+  const gust=sceneTools.randomizer(712)
+  const squall=Array.from({length:2300},()=>({x:gust()*1720,y:gust()*990}))
+  const spray=Array.from({length:650},()=>({row:Math.floor(gust()*383),phase:gust(),size:gust()}))
+  const surf=document.createElement('canvas')
+  surf.width=560
+  surf.height=383
+  const wash=surf.getContext('2d')
+  const fronts=new Float32Array(surf.height)
+  const lamps=[
+    [1211,523,555,7],[1290,561,604,9],[1364,618,710,12],
+    [1621,756,870,13],[1408,789,941,17]
+  ]
+
+  function surge(time,strength){
+    if(!strength || !photos[0].naturalWidth) return
+    wash.clearRect(0,0,surf.width,surf.height)
+    // Stretch the photographed wash in scanlines, keeping the offshore edge fixed.
+    for(let row=0;row<383;row++){
+      const j=row/24,k=Math.floor(j),depth=row/383
+      const x=shores[0][k]+(shores[0][k+1]-shores[0][k])*(j-k)
+      const wave=.78+.15*Math.sin(time*1.4+row*.036)+.07*Math.sin(time*2+row*.083)
+      const reach=strength*depth*(170+100*depth)*wave
+      fronts[row]=x+reach
+      const width=65+depth*85
+      wash.drawImage(photos[0],x-width,558+row,width+14,1,x-width-770,row,width+14+reach,1)
+    }
+    ctx.globalAlpha=.84*Math.min(1,strength*5)
+    ctx.drawImage(surf,770,558)
+    ctx.fillStyle='#d3e3ed'
+    for(const {row,phase,size} of spray){
+      const t=(phase+time*.85)%1,depth=row/383
+      ctx.globalAlpha=strength*(1-t)*.6
+      ctx.fillRect(fronts[row]-size*30-t*depth*50,558+row-85*depth*t*(1-t),1+size*depth*3,1.3)
+    }
+  }
+
+  function storm(time,severity){
+    const {clamp,gradient}=sceneTools
+    surge(time,clamp(severity*1.3))
+    for(const [i,[x,y,end,r]] of lamps.entries()){
+      ctx.globalAlpha=.94*clamp((severity-.08-i*.18)*6)
+      const shade=ctx.createRadialGradient(0,0,0,0,0,1)
+      shade.addColorStop(0,'#24282c')
+      shade.addColorStop(.56,'#303338ed')
+      shade.addColorStop(1,'#34383d00')
+      ctx.save()
+      ctx.translate(x,(end+y)/2)
+      ctx.scale(r*1.7,(end-y)*.9+r)
+      ctx.fillStyle=shade
+      ctx.fillRect(-1,-1,2,2)
+      ctx.restore()
+    }
+    ctx.globalAlpha=severity**.6
+    ctx.fillStyle=gradient(ctx,0,941,[0,'#020916ed'],[.32,'#061021d9'],[.48,'#0b162882'],[1,'#06102193'])
+    ctx.fillRect(0,0,1672,941)
+    const pulse=(time%9-5)/1.15
+    if(!reducedMotion.matches && Math.abs(pulse)<1){
+      ctx.globalAlpha=clamp((severity-.3)*2)*.38*(1-pulse*pulse)**2
+      ctx.save()
+      ctx.translate(1050+130*Math.sin(Math.floor(time/9)*7),250)
+      ctx.scale(440,147)
+      const glow=ctx.createRadialGradient(0,0,0,0,0,1)
+      glow.addColorStop(0,'#c2d6ff')
+      glow.addColorStop(1,'#9ebdff00')
+      ctx.fillStyle=glow
+      ctx.fillRect(-1,-1,2,2)
+      ctx.restore()
+    }
+    ctx.globalAlpha=.17*severity
+    ctx.strokeStyle='#ccdcf4'
+    ctx.lineWidth=.85
+    ctx.beginPath()
+    const wind=.21+severity*.75
+    for(const drop of squall){
+      const y=(drop.y+time*760)%990-35
+      const x=(drop.x+1720-y*wind)%1720
+      ctx.moveTo(x,y)
+      ctx.lineTo(x-28*wind,y+28)
+    }
+    ctx.stroke()
+  }
+
+  function rain(time,amount,severity){
     ctx.globalAlpha=amount*.22
     ctx.strokeStyle='#dfedff'
     ctx.lineWidth=.9
     ctx.beginPath()
     for(const drop of drops){
-      const y=(drop.y+time*635)%970-20,x=drop.x-y*.21
+      const y=(drop.y+time*635)%970-20
+      let x=drop.x-y*(.21+severity*.75)
+      if(severity && x<0) x+=1900
       ctx.moveTo(x,y)
-      ctx.lineTo(x-3,y+14)
+      ctx.lineTo(x-3-severity*10.5,y+14)
     }
     ctx.stroke()
   }
@@ -242,7 +326,11 @@ function buildNice(scene){
     ctx.clearRect(0,0,1672,941)
     water(time,light)
 
-    if(rainfall) rain(time,rainfall)
+    if(rainfall){
+      const severity=sceneTools.severity(light)
+      if(severity) storm(time,severity)
+      rain(time,rainfall,severity)
+    }
   }
 }
 

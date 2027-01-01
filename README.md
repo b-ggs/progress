@@ -8,7 +8,7 @@ A static, browser-based weight and body fat chart. Open `index.html` in a browse
 - Themes are listed alphabetically. Shuffle picks a random theme and mixes up the list until you reopen settings.
 - Star a theme to make it the default the page opens with. Without a star, it opens with the last theme used. Daily rotation picks a different theme on the first visit each day and takes priority over the default.
 - The downward and upward arrows below each reading mark the all-time low and high. Changes are relative to the start of the selected range.
-- Themes follow fat mass (weight × body fat percentage), so the same weight looks better at a lower body fat. The scale is curved to stay gloomy at 25% body fat and above.
+- Themes follow fat mass (weight × body fat percentage), so the same weight looks better at a lower body fat. The scale is curved to stay gloomy at 25% body fat and above, and conditions keep getting worse toward your all-time high: storms build, lights fail, and the abstract themes fray or crack.
 - Afterglow, Night Run, Forma, Night Shift, and Strata gain color as fat mass falls. Night Shift also lights up more windows, and the layers in Strata grow deeper.
 - In Cityscape and Alpine Valley, dark rain clouds at your all-time highest fat mass clear to a sunrise, then to daylight at your lowest. Lighthouse goes from a storm to calm seas. Villefranche-sur-Mer brings sunshine and beachgoers to a wooded bay as a bus winds along the hillside. Nice looks down from Castle Hill as rain clears, beachgoers return and boats cross the bay. Turn on reduced motion to keep the scenes still.
 

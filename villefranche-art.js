@@ -213,7 +213,7 @@
     return {art:s,road}
   }
 
-  function shore(p,w,id){
+  function shore(p,w,id,storm=false){
     const r=randomizer(14)
     let art=''
     const pick=a=>a[Math.floor(r()*a.length)]
@@ -279,9 +279,9 @@
         for(let i=0;i<columns;i++){
           group(side+dx*(i+.29),-h+dy*(j+.29)+r()*2)
           const windowWidth=dx*.41,windowHeight=dy*.49
-          path('M0 0l'+windowWidth+' .5v'+windowHeight+'l-'+windowWidth+' -.5Z',trim,.7)
+          path('M0 0l'+windowWidth+' .5v'+windowHeight+'l-'+windowWidth+' -.5Z',storm?'#091424':trim,.7)
           path('M-2 0v'+windowHeight+'m'+(windowWidth+4)+' 0v-'+windowHeight+'M-2 '+(windowHeight+1)+'h'+(windowWidth+5),'none',1,.83,trim)
-          if(r()>.4)path('M1 1v'+windowHeight,'none',1,.75,paper)
+          if(r()>.4 && !storm)path('M1 1v'+windowHeight,'none',1,.75,paper)
           end()
         }
         group(side,-h+dy*(j+.88))
@@ -335,6 +335,8 @@
     end()
     return art
   }
+
+  window.villefrancheShutters=w=>shore(0,w,'storm',true)
 
   window.villefrancheArt=(p,w)=>{
     const id='ville'+(++serial)+'-'

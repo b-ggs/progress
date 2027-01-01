@@ -17,9 +17,12 @@ function curve(points,angular,samples){
   return d
 }
 
-let afterglowStart
+let afterglowStart,afterglowTime,afterglowDelay
 function drawView(view,app,data,range,unit){
-  if(!app.querySelector('.waves')) afterglowStart=performance.now()
+  if(reducedMotion.matches||!app.querySelector('.waves')){
+    afterglowStart=performance.now()
+    afterglowTime=afterglowDelay=0
+  }
   const mobile=innerWidth<700
   const readings=['weight','fat'].map((key,k)=>`
     <div class="reading r${k}"><div class="value">${reading(key)}<sup>${k?'%':unit}</sup></div>
@@ -62,12 +65,11 @@ function drawWaves(plot,w,h,bands){
   canvas.height=h*scale
   const ctx=canvas.getContext('2d')
   ctx.scale(scale,scale)
-  ctx.globalAlpha=.65
-  ctx.lineWidth=.85
 
   const style=plot.parentElement.style
   let colors
   transitionProgress(canvas,(time,progress,changed)=>{
+    const severity=sceneTools.severity(progress)
     if(changed){
       const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${progress*100}%)`
       style.setProperty('--paper',ink('#202125','#2b152e'))
@@ -75,22 +77,41 @@ function drawWaves(plot,w,h,bands){
       style.setProperty('--a',ink('#ccc5c6','#ffaccd'))
       style.setProperty('--b',ink('#acc1c2','#75efeb'))
       colors=[ink('#998e94','#ff4c94'),ink('#819294','#19ded7')]
+      if(severity){
+        const ash=Math.min(1,severity*2)
+        colors=colors.map(color=>`color-mix(in srgb, ${color}, #989a9d ${ash*100}%)`)
+      }
+      ctx.lineWidth=.85-.21*severity
     }
     const age=Math.max(0,time-afterglowStart/1000)
-    const burst=reducedMotion.matches?0:Math.exp(-1.14*age)
-    const phase=.62*age+8*(1-burst)
+    // Accumulate lost time so changing speed never jumps the waves ahead.
+    afterglowDelay+=(age-afterglowTime)*severity*.76
+    afterglowTime=age
+    const opening=reducedMotion.matches?0:Math.exp(-1.14*age)
+    const burst=opening*(1-severity)
+    const phase=.62*(age-afterglowDelay)+8*(1-opening)
     ctx.clearRect(0,0,w,h)
+    const span=Math.max(55,w*.095)
     bands.forEach((points,k)=>{
       ctx.strokeStyle=colors[k]
       const z=k?-phase:phase
       for(let j=1;j<=21;j++){
         const q=j/21
+        const rank=j*8%21
+        const strength=sceneTools.clamp((22-rank-17*severity)/2)
+        if(!strength) continue
+        ctx.globalAlpha=.65*strength
+        const gap=severity*(.46+.24*q)
+        ctx.setLineDash(severity?[span*(1-gap),span*gap,span*.57,span*gap*1.7]:[])
+        ctx.lineDashOffset=span*(j*.37+z*.16)
         ctx.beginPath()
         for(const [x,y] of points){
           const u=x/w
           const wave=Math.sin(21*u+q*3-z+k)*Math.sin(8*u+z*.56)
             +.32*Math.sin(30*u+4*k-2*z+q)+burst*.6*Math.sin(44*u-2*z+q)
-          const dy=h*.067*(1+burst*.72)*q*wave
+          const fray=severity*(.34*Math.sin(59*u+j*4+z)+.16*Math.sin(137*u+j-z)
+            +.075*Math.sin(313*u+j*5+z))
+          const dy=h*.067*(1+burst*.72)*(q*wave*(1-.35*severity)+fray)
           // Taper the opening swell before it reaches the readings.
           const room=dy>0?h*.69-y:y-h*.28
           ctx.lineTo(x,y+room*Math.tanh(dy/room))

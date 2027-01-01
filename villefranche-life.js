@@ -125,6 +125,120 @@
     return art
   }
 
+  function storm(scene,width,height,phone){
+    const random=randomizer(614)
+    const cloud=document.createElement('canvas')
+    cloud.width=width
+    cloud.height=phone?610:530
+    const fog=cloud.getContext('2d')
+    const sky=fog.createLinearGradient(0,0,0,cloud.height)
+    sky.addColorStop(0,'#070f1d')
+    sky.addColorStop(.48,'#233346')
+    sky.addColorStop(.72,'#516577')
+    sky.addColorStop(1,'#51657700')
+    fog.fillStyle=sky
+    fog.fillRect(0,0,width,cloud.height)
+    fog.scale(1,.32)
+    for(let i=0;i<3;i++){
+      for(let x=-100;x<width+200;x+=30+random()*80){
+        const y=(cloud.height-105-i*67+32*Math.sin(x/124+i)+random()*35)/.32
+        const radius=90+random()*175
+        const mist=fog.createRadialGradient(x,y,0,x,y,radius)
+        const color=['#718393','#32475a','#101f31'][i]
+        mist.addColorStop(0,color+'ad')
+        mist.addColorStop(1,color+'00')
+        fog.fillStyle=mist
+        fog.fillRect(x-radius,y-radius,radius*2,radius*2)
+      }
+    }
+
+    fog.resetTransform()
+    fog.globalCompositeOperation='destination-in'
+    const fade=fog.createLinearGradient(0,cloud.height-70,0,cloud.height)
+    fade.addColorStop(0,'#000')
+    fade.addColorStop(1,'transparent')
+    fog.fillStyle=fade
+    fog.fillRect(0,0,width,cloud.height)
+
+    const shade=document.createElement('canvas')
+    const rain=document.createElement('canvas')
+    scene.append(shade,rain)
+    for(const canvas of [shade,rain]){
+      canvas.width=width
+      canvas.height=height
+    }
+    const backdrop=shade.getContext('2d')
+    const ctx=rain.getContext('2d')
+    const drops=Array.from({length:width},()=>({
+      x:random()*width,y:random()*height,speed:.45+random()*.85
+    }))
+    const shore=phone?751:667
+    const beach=Math.min(width*.53,682)
+    const waves=Array.from({length:Math.ceil(width/6)},()=>{
+      const x=random()*width
+      const t=clamp(1-(width-x)/beach)
+      const depth=random()**1.6
+      return {x,y:shore+7+52*t*t+depth*114,phase:random()*6.28,
+        size:(.4+random())*(.6+depth),foam:random()}
+    }).sort((a,b)=>a.y-b.y)
+    const crest=new Path2D('M-.65 -.19L-.27 -.62L-.24 -.55L.08 -1.1L.23 -1.03L.32 -.73L.14 -.84L.06 -.64L.03 -.72Z')
+    let previous
+    return (severity,time)=>{
+      if(previous!==severity){
+        previous=severity
+        shade.hidden=rain.hidden=!severity
+        if(!severity)return
+        backdrop.clearRect(0,0,width,height)
+        backdrop.globalAlpha=.68*severity
+        backdrop.fillStyle='#030d19'
+        backdrop.fillRect(0,0,width,height)
+        backdrop.globalAlpha=clamp(severity*2.6)
+        backdrop.drawImage(cloud,0,0,width,cloud.height*(.56+.37*severity))
+      }
+      if(!severity)return
+      ctx.clearRect(0,0,width,height)
+      for(const {x,y,size,phase,foam} of waves){
+        const swell=.66+.34*Math.sin(time*2.6+phase)
+        const h=size*(3+severity*17)*swell
+        const w=size*(35+foam*39)
+        ctx.globalAlpha=clamp(severity*3)*clamp(1-(y-shore-48)/85)
+        ctx.save()
+        ctx.translate(x+9*Math.sin(time*1.5+phase),y)
+        ctx.scale(w,h)
+        ctx.fillStyle='#081828'
+        ctx.beginPath()
+        ctx.moveTo(-1,0)
+        ctx.quadraticCurveTo(-.36,-.18,.14,-1)
+        ctx.quadraticCurveTo(.32,-.21,1,0)
+        ctx.fill()
+        ctx.fillStyle='#395469'
+        ctx.beginPath()
+        ctx.moveTo(-.86,0)
+        ctx.lineTo(.14,-1)
+        ctx.lineTo(-.13,-.2)
+        ctx.fill()
+        ctx.globalAlpha*=clamp((severity+swell-foam-.54)*2)*.82
+        ctx.fillStyle='#bfdae3'
+        ctx.fill(crest)
+        ctx.restore()
+      }
+      ctx.globalAlpha=.1*clamp(severity*5)+.16*severity
+      ctx.strokeStyle='#bbd7e5'
+      ctx.lineWidth=1
+      ctx.beginPath()
+      const wind=.56
+      for(const drop of drops){
+        const travel=time*drop.speed*710
+        const y=(drop.y+travel)%(height+48)-48
+        const x=(drop.x+travel*wind)%(width+40)-40
+        const length=drop.speed*(8+severity*28)
+        ctx.moveTo(x,y)
+        ctx.lineTo(x+wind*length,y+length)
+      }
+      ctx.stroke()
+    }
+  }
+
   function wade(bathers,time){
     bathers.forEach(({node,arm,x,y,pose},i)=>{
       if(node.style.opacity==='0')return
@@ -189,6 +303,7 @@
     const {glints,ripples}=water(layer,width,phone)
     const beach=layer(phone?700:616,142)
     beach.innerHTML=beachScene(width,phone,bathers)
+    const weather=storm(scene,width,height,phone)
     const track=svg.querySelector('path')
     const bus=svg.querySelector('.coach')
     const trees=svg.querySelector('.nearby')
@@ -202,8 +317,11 @@
     const halfWheelbase=28*busScale
     let light
     return (p,time)=>{
+      const severity=sceneTools.severity(p)
+      weather(severity,time)
       if(light!==p){
         light=p
+        bus.style.opacity=clamp((.9-severity)*4)
         ripples.style.opacity=.18+.14*p
         for(const [name,colors] of Object.entries(palette)){
           scene.style.setProperty('--'+name,mix(p,...colors))

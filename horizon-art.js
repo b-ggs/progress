@@ -51,6 +51,8 @@ window.paintHorizon=(ctx,city,t,time)=>{
 
   // Rain and heavy cloud hold through 25% body fat, then clear toward the goal.
   const storm=sceneTools.clamp((.42-t)/.12)
+  const severity=sceneTools.severity(t)
+  const snowfall=city?0:sceneTools.clamp(severity*4)
   const night=Math.max(0,1-2*t)*(1-storm)
   for(let i=0;i<144;i++){
     ctx.globalAlpha=night*(.75+.25*Math.sin(time*(1+i%4*.3)+i*13))
@@ -116,30 +118,66 @@ window.paintHorizon=(ctx,city,t,time)=>{
       ctx.moveTo(x,y)
       ctx.lineTo(x-length*.18,y+length)
     }
-    ctx.globalAlpha=.34*storm
+    ctx.globalAlpha=.34*storm*(1-snowfall)
     ctx.lineWidth=.7
     ctx.strokeStyle='#cfd9e4'
     ctx.stroke()
   }
 
+  function squall(){
+    const random=sceneTools.randomizer(502)
+    const height=248-top
+    ctx.lineCap=city?'butt':'round'
+    for(let layer=0;layer<3;layer++){
+      ctx.beginPath()
+      for(let i=0;i<420-layer*90;i++){
+        const speed=(1+layer*.4)*(.7+random()*.6)
+        const x=(random()*800+time*speed*(city?-148:110))%800
+        const y=top+(random()*height+time*speed*(city?360:62))%height
+        const start=(x+800)%800-40
+        const length=city?16*speed:severity*severity*6*speed
+        ctx.moveTo(start,y)
+        ctx.lineTo(start+(city?-.41:1)*length,y+(city?length:length*.56+.4))
+      }
+      ctx.lineWidth=city?.55+layer*.18:1+layer*.72
+      ctx.globalAlpha=city?severity*.36:snowfall*(.16+layer*.1)
+      ctx.strokeStyle='#dbe7ef'
+      ctx.stroke()
+    }
+  }
+
   function cityscape(){
     path(far,'M260 168 Q355 145 386 106 L404 105 Q439 143 524 165Z')
     path(snow,'M365 126L386 106L404 105L425 125L406 116L408 123L393 114L386 120L383 116Z')
+    if(severity){
+      ctx.globalAlpha=sceneTools.clamp(severity*1.8)
+      rect(0,top,720,166-top,sceneTools.gradient(ctx,top,166,[0,'#101723'],[.72,'#252e3c'],[1,'#444e5a']))
+      ctx.globalAlpha=1
+    }
     const warm=tone('c9a468','fff2b8','fff1c8')
     const cool=tone('5d6876','ffc4ab','a1cfda')
     for(const [layer,color] of [far,mid,dark].entries()){
       for(let x=-5;x<720;){
         const size=9+random()*22
         const y=155+layer*18-random()*(30+48*((x-430)/430)**2)
+        const block=Math.floor((x+5)/72)
+        const outage=sceneTools.clamp((severity-(block*7+layer*3)%10*.087)/.14)
         rect(x,y,size,202-y,color)
         rect(x+size*.22,y-4,size*.42,5,color)
         rect(x,y,size*.24,202-y,'#2f38662b')
         if(random()<.4)rect(x+5,y-13,1,14,color)
+        if(outage){
+          ctx.globalAlpha=outage*(.63+layer*.12)
+          rect(x,y,size,202-y,'#060b13')
+          rect(x+size*.22,y-4,size*.42,4,'#060b13')
+          ctx.globalAlpha=1
+        }
         for(let u=x+3;u<x+size-2;u+=5){
           for(let v=y+4;v<197;v+=6){
             const light=random()
             if(light<.44){
               if(light<.08)ctx.globalAlpha=sceneTools.clamp(1.2+Math.sin(time*(.45+light*6)+u*7+v)*1.1)
+              if(light>.006)ctx.globalAlpha*=1-outage
               rect(u,v,2.6,2,light<.12?warm:cool)
               ctx.globalAlpha=1
             }
@@ -157,6 +195,18 @@ window.paintHorizon=(ctx,city,t,time)=>{
       const reflection=random()*66-Math.abs(x-sunX)+wave*5
       const water=random()<.52?'#ffffff60':'#424d843a'
       rect(x+wave*2,y,length,1,water)
+      if(severity && i%3===0){
+        ctx.globalAlpha=severity
+        const crest=x+wave*4
+        const rise=severity*(2+wave)
+        ctx.fillStyle=water
+        ctx.beginPath()
+        ctx.moveTo(crest,y)
+        ctx.lineTo(crest+length*.65,y-rise)
+        ctx.lineTo(crest+length,y+1)
+        ctx.fill()
+        ctx.globalAlpha=1
+      }
       if(reflection>0 && t>.35){
         ctx.globalAlpha=Math.min(1,(t-.35)*10,reflection/12)
         rect(x+wave*2,y,length,1,'#fff6bbcc')
@@ -167,6 +217,7 @@ window.paintHorizon=(ctx,city,t,time)=>{
     ctx.save()
     ctx.translate(ferry,224+Math.sin(time*2)*.8)
     ctx.scale(1,sx/sy)
+    if(severity)ctx.rotate(severity*.14*Math.sin(time*3))
     for(let i=0;i<6;i++){
       const age=(time*.55+i/6)%1
       ctx.globalAlpha=.8*(1-age)
@@ -202,15 +253,39 @@ window.paintHorizon=(ctx,city,t,time)=>{
     path(snow,'M106 104L116 97L141 102L212 25L237 67L252 73L288 113L244 82L253 99L223 72L211 42L200 84L195 68L168 105L174 86L139 113Z')
     path(snow,'M299 124L325 111L361 134L326 121L321 128L315 123Z')
 
+    const cover=sceneTools.clamp((severity-.06)*1.65)
+    if(severity){
+      ctx.globalAlpha=sceneTools.clamp(severity*1.25)
+      rect(0,top,720,220-top,sceneTools.gradient(ctx,top,220,[0,'#192331'],[.59,'#384555'],[.82,'#8795a3'],[1,'#bdcad4']))
+      ctx.globalAlpha=1
+    }
     const pine=tone('141c22','26323a','51617e','42777e','34796e')
     path(pine,'M0 133Q87 130 215 173T490 166L720 94V248H0Z')
+    if(cover){
+      ctx.globalAlpha=cover*.8
+      path('#8d9fb0','M0 133Q87 130 215 173T490 166L720 94V248H0Z')
+      ctx.globalAlpha=1
+    }
     for(let i=0;i<190;i++){
       const x=random()*720,y=175-66*((x-351)/370)**2+random()*20
       path(pine,`M${x} ${y}l4 23h-8Z`)
     }
+    if(severity){
+      ctx.globalAlpha=severity*.78
+      rect(0,90,720,130,sceneTools.gradient(ctx,90,205,[0,'#b1bfce00'],[1,'#b1bfce']))
+      ctx.globalAlpha=1
+    }
     path(tone('2b353c','434f54','88a29b','80c2a2','84d5ae'),'M0 181Q290 229 720 131V248H0Z')
     path(tone('212b31','37444a','849677','afd98b','c5e88e'),'M0 157Q260 174 585 248H0Z')
     path(tone('545d66','757b80','ffc692','ffdba9','fff0c1'),'M460 248Q382 224 457 213Q518 203 425 190Q541 201 465 216Q410 227 497 248Z')
+
+    if(cover){
+      ctx.globalAlpha=cover
+      path('#a5b6c6','M0 181Q290 229 720 131V248H0Z')
+      path('#8497aa','M0 157Q260 174 585 248H0Z')
+      path('#5b7084','M460 248Q382 224 457 213Q518 203 425 190Q541 201 465 216Q410 227 497 248Z')
+      ctx.globalAlpha=1
+    }
 
     const roof=tone('3f3a42','6b5459','df7877','e77d6d','ef8263')
     const windows=tone('c79a5c','fff8c6','546a80')
@@ -223,15 +298,28 @@ window.paintHorizon=(ctx,city,t,time)=>{
       rect(0,0,43,24,snow)
       rect(28,0,16,24,dark)
       rect(30,-18,5,15,dark)
+      const outage=sceneTools.clamp((severity-scale*.93+.15)/.15)
       for(let i=0;i<8;i++){
         const age=(time*.16+i/8+scale)%1
         const drift=age*(20+7*Math.sin(time*.8+age*5+x))
-        ctx.globalAlpha=.32*Math.sin(age*Math.PI)
+        ctx.globalAlpha=.32*Math.sin(age*Math.PI)*(1-outage)
         sceneTools.oval(ctx,32.5+drift,-18-age*34,2+age*6,3+age*4,'#fffaf1')
       }
       ctx.globalAlpha=1
       path(roof,'M-5 2L13 -14H32L50 2Z')
-      for(const u of [4,16,32])rect(u,6,6,8,windows)
+      if(cover){
+        ctx.globalAlpha=cover
+        path('#d0dce5','M-6 2L12 -16H33L51 2L34 0L28 2L13 -2Z')
+        ctx.globalAlpha=1
+      }
+      for(const u of [4,16,32]){
+        rect(u,6,6,8,windows)
+        if(outage){
+          ctx.globalAlpha=outage
+          rect(u,6,6,8,'#172432')
+          ctx.globalAlpha=1
+        }
+      }
       ctx.restore()
     }
     for(let i=0;i<26;i++){
@@ -243,7 +331,16 @@ window.paintHorizon=(ctx,city,t,time)=>{
       ctx.transform(1,0,.032*Math.sin(time*1.1-x*.04),1,0,0)
       rect(-2,0,4,9,pine)
       path(pine,'M0 -82L10 -48L5 -51L16 -28L9 -31L22 0H-22L-10 -31L-16 -27L-5 -51L-10 -48Z')
+      if(cover){
+        ctx.globalAlpha=cover
+        path('#b7c7d5','M0 -82L9 -51L0 -61L-9 -51ZM-5 -51L0 -55L5 -51L15 -30L0 -41L-15 -30ZM-10 -31L0 -35L9 -31L21 -2L0 -18L-21 -2Z')
+      }
       ctx.restore()
+    }
+    if(severity){
+      ctx.globalAlpha=severity*.58
+      rect(0,115,720,133,sceneTools.gradient(ctx,115,248,[0,'#adbdcd00'],[.55,'#adbdcd'],[1,'#43586c']))
+      ctx.globalAlpha=1
     }
     ctx.globalAlpha=t*(1-storm)
     for(let i=0;i<190;i++){
@@ -273,7 +370,8 @@ window.paintHorizon=(ctx,city,t,time)=>{
       path(dark,`M${x-6} ${y-wing}q3 -1 6 ${wing}q3 ${-wing-1} 6 ${-wing}`,1.4)
     }
   }
-  if(storm)rain()
+  if(storm && snowfall<1)rain()
+  if(severity)squall()
 
   ctx.restore()
 }

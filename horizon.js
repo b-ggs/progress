@@ -25,7 +25,7 @@ function transitionHorizon(canvas,view,target){
     // Cap slow frames so a hitch doesn't show up as a jump in the scene.
     const elapsed=Math.min(32,Math.max(0,now-canvas.lastFrame))
     const remaining=(target-canvas.light)*Math.exp(-elapsed/150)
-    const settled=reducedMotion.matches || Math.abs(remaining)<.002
+    const settled=reducedMotion.matches || Math.abs(remaining)<1e-6
     const running=moving || !settled
     canvas.light=settled?target:target-remaining
     canvas.lastFrame=running?now:null

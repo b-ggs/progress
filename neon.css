@@ -165,3 +165,24 @@
   outline-offset:4px;
   box-shadow:0 0 0 4px var(--background),0 0 22px 6px currentColor;
 }
+
+.nv-failing .nv-digits {
+  -webkit-text-fill-color:color-mix(in srgb,currentColor calc(100% - 95% * var(--hollow)),transparent);
+  -webkit-text-stroke:calc(.012em * var(--hollow)) currentColor;
+  text-shadow:0 0 .17em color-mix(in srgb,currentColor calc(22% * var(--power)),transparent);
+}
+.nv-failing .nv-digits small {-webkit-text-fill-color:transparent}
+.nv-failing .nv-series svg > path:first-of-type {opacity:var(--power)}
+.nv-failing .nv-trace {
+  stroke-width:calc(2px + var(--power) * 1px);
+  opacity:var(--voltage);
+  filter:drop-shadow(0 0 1px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent));
+}
+.nv-failing .nv-glow + use {opacity:var(--power)}
+.nv-failing .nv-series button:not(.picked):before {
+  box-shadow:0 0 12px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent);
+}
+.nv-failing .nv-remnant {opacity:calc(.36 * (1 - var(--power)))}
+.nv-failing .nv-series .picked:before {
+  box-shadow:0 0 0 4px var(--background),0 0 22px 6px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent);
+}

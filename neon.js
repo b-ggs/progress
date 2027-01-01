@@ -28,6 +28,7 @@ window.renderNeon = (root, data, range, unit) => {
             <stop offset=".96" stop-color="white"/>
             <stop offset="1" stop-color="white" stop-opacity="0"/>
           </linearGradient>
+          <linearGradient id="crawl-${key}" class="nv-crawl" href="#pulse-${key}"/>
           <path id="trace-${key}" d="${path}" fill="none" vector-effect="non-scaling-stroke"/>
         </defs>
         <path d="${path} V ${top + 40} H -10 Z" fill="url(#nv-${key})"/>
@@ -35,6 +36,7 @@ window.renderNeon = (root, data, range, unit) => {
         ${[1,2,3,4].map(() => `<use class="nv-echo" href="#trace-${key}" stroke="currentColor"/>`).join('')}
         <use class="nv-glow" href="#trace-${key}" stroke="url(#pulse-${key})" stroke-width="12"/>
         <use href="#trace-${key}" stroke="url(#pulse-${key})" stroke-width="3"/>
+        <use class="nv-remnant" href="#trace-${key}" stroke="url(#crawl-${key})" stroke-width="6" opacity="0"/>
         ${goalPending ? `<path d="M ${x(indices.at(-1))} ${y(values.length - 1)} L ${goalX} ${goalY}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>` : ''}
       </svg>
       ${goalPending ? `<button type="button" class="nv-goal" data-index="${data.length}" aria-label="View goal" style="left:${goalX}%;top:${goalY}%"></button>` : ''}
@@ -66,6 +68,8 @@ window.renderNeon = (root, data, range, unit) => {
   const field = root.querySelector('.nv-field');
   const grid = field.querySelector('.nv-grid');
   const tracks = Array.from(field.querySelectorAll('.nv-series'), series => ({
+    line: series,
+    crawl: series.querySelector('.nv-crawl'),
     pulse: series.querySelector('.nv-pulse'),
     glow: series.querySelector('.nv-glow'),
     echoes: series.querySelectorAll('.nv-echo')
@@ -74,15 +78,34 @@ window.renderNeon = (root, data, range, unit) => {
     const distance = (x - pulse + 2) / 6;
     return `${6 + 51 * Math.exp(-distance * distance)}%`;
   }
-  animateTheme(field, (time, progress) => {
-    const positions = tracks.map(({pulse, glow, echoes}, k) => {
+  animateTheme(field, (time, progress, changed) => {
+    const severity = sceneTools.severity(progress);
+    const fade = (start, end) => sceneTools.clamp((severity - start) / (end - start));
+    const power = 1 - fade(.01, .49);
+    if (changed) {
+      field.classList.toggle('nv-failing', severity > .01);
+      field.style.setProperty('--power', power);
+      field.style.setProperty('--hollow', fade(.31, .96));
+      grid.style.opacity = 1 - fade(.12, .79);
+      Array.from(grid.children).forEach((beam, i) => {
+        beam.style.opacity = 1 - fade(.01, .2 + Math.floor(i / 3) * .15);
+      });
+    }
+    const positions = tracks.map(({line, crawl, pulse, glow, echoes}, k) => {
       const x = (time * 23 + 51 + 60 * k) % 124 - 4;
       pulse.setAttribute('gradientTransform', `translate(${x} 0)`);
-      glow.style.opacity = .42 + .46 * progress;
+      if (power < 1) {
+        const slowX = (time * 5 + 51 + 60 * k) % 124 - 4;
+        crawl.setAttribute('gradientTransform', `translate(${slowX} 0)`);
+      }
+      const dip = Math.max(0, -Math.cos(time * .83 + k * 1.5)) ** 2;
+      const voltage = 1 - .36 * dip * fade(.01, .25) * (1 - severity);
+      line.style.setProperty('--voltage', voltage);
+      glow.style.opacity = (.42 + .46 * progress) * power * voltage;
       echoes.forEach((echo, i) => {
         const wave = Math.cos(time * 2.2 - i * .89 + k);
         echo.setAttribute('y', (i + 1) * (1.55 + .45 * wave));
-        echo.setAttribute('opacity', (.33 + .21 * wave) / (1 + .65 * i));
+        echo.setAttribute('opacity', (1 - fade(.01, .46 - .08 * i)) * voltage * (.33 + .21 * wave) / (1 + .65 * i));
       });
       return x;
     });
