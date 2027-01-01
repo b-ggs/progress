@@ -14,7 +14,7 @@ function pacedScore(score){
 }
 
 window.paintHorizon=(ctx,city,score,time)=>{
-  const t=city?pacedScore(score):score
+  const t=pacedScore(score)
   const {width:w,height:h}=ctx.canvas
   ctx.save()
 
