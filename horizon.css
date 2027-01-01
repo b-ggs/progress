@@ -81,7 +81,7 @@
 }
 .nice .nice-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .nice-scene img{position:absolute}
-.nice-scene canvas{will-change:transform}
+.nice-scene canvas:last-child{will-change:transform}
 .nice .nice-scene::after{
   content:'';position:absolute;inset:0;
   background:linear-gradient(#05162b80,#05162b66 30%,transparent 44%)
