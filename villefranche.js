@@ -22,6 +22,15 @@ function villefrancheLayer(scene,art,width,phone){
   return canvas
 }
 
+// The score is cubed, so following it directly left most of the change to the last few pounds.
+// Pace the look by pounds of fat lost since a score of .18, eased so 25% body fat stays gloomy.
+function villefrancheLook(score){
+  if(score<=.18)return score
+  const start=Math.cbrt(.18)
+  const lost=(Math.cbrt(score)-start)/(1-start)
+  return .18+.82*lost*(.8+.2*lost)
+}
+
 function buildVillefranche(scene,width,height,phone){
   // Crossfade two fixed illustrations so scrubbing doesn't redraw thousands of trees.
   const winter=villefrancheArt(0,width)
@@ -32,7 +41,8 @@ function buildVillefranche(scene,width,height,phone){
   let shutters
   const update=villefrancheLife(scene,winter.road,width,height,phone)
   let lastFrame
-  scene.update=(time,light,changed)=>{
+  scene.update=(time,score,changed)=>{
+    const light=villefrancheLook(score)
     const frame=Math.floor(time*30)
     if(!changed && frame===lastFrame) return
     lastFrame=frame

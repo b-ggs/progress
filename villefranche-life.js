@@ -87,12 +87,12 @@
         art+='</g></g><path d="M-18 1Q-12 -1 -4 0T15 0M-7 5h11" stroke="#fffef1" stroke-width="1.7" fill="none"/></g></g>'
       }
     }
-    friends(.65,43,1,.49,[
+    friends(.65,43,1,.56,[
       [-21,0,1,15,'#af5936','#382623',null,1],
       [9,-5,-1,12,'#e3996e','#483022','#a22f29',2],
       [26,8,-1,9,'#925036','#2e2420',null,0]
     ])
-    friends(.865,60,1.12,.68,[
+    friends(.865,60,1.12,.7,[
       [-16,3,1,19,'#db8656','#342526',null,0],
       [15,-3,-1,16,'#854631','#281f24','#17475d',1]
     ])
@@ -100,7 +100,7 @@
       [-13,2,1,9,'#894629','#25262f','#f4c651',2],
       [13,0,-1,10,'#d7885d','#4b3224',null,0]
     ])
-    if(!phone)friends(.555,49,.87,.82,[
+    if(!phone)friends(.555,49,.87,.81,[
       [-17,-3,1,10,'#c57545','#413027',null,1],
       [9,3,-1,11,'#975133','#2f2423','#a23222',2]
     ])
@@ -327,8 +327,8 @@
           scene.style.setProperty('--'+name,mix(p,...colors))
         }
         leaves.forEach((color,i)=>trees.style.setProperty('--tree'+i,mix(p,shades[i],color)))
-        holiday.style.opacity=clamp((p-.48)*3)
-        for(const {node,arrival} of bathers) node.style.opacity=clamp((p-arrival)*9)
+        holiday.style.opacity=clamp((p-.55)*2.5)
+        for(const {node,arrival} of bathers) node.style.opacity=clamp((p-arrival)*5.5)
       }
       // Take the grade between the wheel positions so the coach follows the road.
       const distance=length-(length*.48+time*44)%length
