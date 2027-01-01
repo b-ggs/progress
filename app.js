@@ -124,7 +124,8 @@ function transitionProgress(element,paint){
 }
 function animateTheme(element,paint){
   const scene=app.firstElementChild
-  transitionProgress(element,(time,progress,changed)=>{
+  transitionProgress(element,(time,score,changed)=>{
+    const progress=sceneTools.evenPace(score)
     if(changed) scene.style.filter=`saturate(${.09+1.04*progress}) brightness(${.81+.21*progress})`
     paint(time,progress,changed)
   })

@@ -107,7 +107,12 @@ window.placesView = (view,root,data,range,unit)=>{
         const cycle=Math.floor((tick+78-i%79)/79)
         const value=Math.sin(i*16.78+cycle*87.34)*6437
         const power=1-clamp((severity-districts[i]*.12)*4)
-        windows[i].style.opacity=power*(value-Math.floor(value)<.11+.8*p?1:.055)
+        const roll=value-Math.floor(value)
+        // Where a window comes in the order they light up, from 0 at a score of .18 to 1 at the best.
+        // Each fades up over a few pounds instead of flicking on as the score passes it.
+        const order=(roll-.254)/.656
+        const lit=p<=.18 || order<0 || order>=1 ? roll<.11+.8*p : clamp(((p-.18)/.82-.88*order)/.12)
+        windows[i].style.opacity=power*(lit+(1-lit)*.055)
       }
       lastTick=tick
     }

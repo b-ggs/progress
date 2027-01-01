@@ -4,6 +4,13 @@ window.sceneTools={
   // How far a sceneProgress() score falls below .18, from 0 there to 1 at the all-time high.
   // The cube root undoes the curve in sceneProgress() so the worst check-ins spread out evenly.
   severity:progress=>sceneTools.clamp(1-Math.cbrt(progress/.18)),
+  // Scores are cubed, so above .18 they crawl at first and race toward 1. Respace them so each pound
+  // of fat lost counts about the same, keeping some of the curve so 25% body fat stays gloomy.
+  evenPace(score){
+    if(score<=.18 || score>=1) return score
+    const today=Math.cbrt(.18),curve=1.5,start=.18**(1/curve)
+    return (start+(1-start)*(Math.cbrt(score)-today)/(1-today))**curve
+  },
   randomizer(seed){
     return ()=>(seed=seed*16807%2147483647)/2147483647
   },
