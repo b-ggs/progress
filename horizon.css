@@ -79,8 +79,10 @@
   background:#183552;color:white;--weight:white;--fat:#ffdb8c;--marker-halo:#10243dda;
   text-shadow:0 1px 4px #05162b
 }
-.nice .bay{overflow:hidden}
-.nice .bay::after{
+.nice .nice-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.nice-scene img{position:absolute}
+.nice-scene canvas{will-change:transform}
+.nice .nice-scene::after{
   content:'';position:absolute;inset:0;
   background:linear-gradient(#05162b80,#05162b66 30%,transparent 44%)
 }

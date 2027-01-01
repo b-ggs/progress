@@ -40,7 +40,7 @@ function transitionHorizon(canvas,view,target){
 }
 
 window.horizonView = (view,root,data,range,unit)=>{
-  const canvas=root.querySelector('.horizon canvas') || document.createElement('canvas')
+  const canvas=root.querySelector('.horizon > canvas') || document.createElement('canvas')
   canvas.setAttribute('aria-hidden','true')
   renderHorizon(view,root,data,unit,canvas)
   transitionHorizon(canvas,view,weightProgress())

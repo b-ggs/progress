@@ -1,91 +1,136 @@
 function buildNice(scene){
-  const photo=new Image()
-  photo.src='nice.webp'
+  const storm=new Image(),sun=new Image()
+  storm.src='nice-storm.webp'
+  sun.src='nice.webp'
   const canvas=document.createElement('canvas')
-  scene.replaceChildren(photo,canvas)
-  const c=canvas.getContext('2d')
+  scene.replaceChildren(storm,sun,canvas)
+
+  // Keep the bend in the beach in view even on narrow screens.
   const w=scene.clientWidth,h=scene.clientHeight
   const scale=Math.max(w/1672,h/941)
   const left=Math.min(1672-w/scale,1140-w/scale*.49)
   const top=(941-h/scale)*.4
-  Object.assign(photo.style,{
-    width:1672*scale+'px',height:941*scale+'px',
-    left:-left*scale+'px',top:-top*scale+'px'
-  })
-  canvas.width=w
-  canvas.height=h
-  c.scale(scale,scale)
-  c.translate(-left,-top)
-  const cloud=document.createElement('canvas')
-  let seed=57
+  for(const image of [storm,sun]){
+    Object.assign(image.style,{
+      width:1672*scale+'px',height:941*scale+'px',
+      left:-left*scale+'px',top:-top*scale+'px'
+    })
+  }
+
+  const ctx=canvas.getContext('2d')
+  let seed=420
   function random(){return (seed=seed*16807%2147483647)/2147483647}
-  cloud.width=1024;cloud.height=260
-  const sky=cloud.getContext('2d')
-  for(let n=4;n<=512;n*=2){
-   let layer=document.createElement('canvas')
-   layer.width=n;layer.height=n/2
-   let l=layer.getContext('2d')
-   for(let x=0;x<n;x++)for(let y=0;y<n/2;y++){
-   let v=random()*255;l.fillStyle='rgb('+[v,v,v]+')';l.fillRect(x,y,1,1)}
-   sky.globalAlpha=n===4?1:.46*(4/n)**.5
-   sky.drawImage(layer,0,0,1024,260)
+  const glints=[]
+  for(let i=0;i<1600;i++){
+    const y=463+random()*478
+    const x=random()*Math.min(1090,540+(y-463)*6,940+(941-y)*.67)
+    if(x>=left && x<=left+w/scale) glints.push({x,y,speed:1.8+random()*2.2})
   }
-  let pixels=sky.getImageData(0,0,1024,260)
-  for(let i=0;i<pixels.data.length;i+=4){
-   let v=pixels.data[i],y=Math.floor(i/4096)/260
-   pixels.data.set([v*.62,v*.68+9,v*.72+18,Math.max(0,Math.min(255,(1-y)*640-70))],i)
+  const shore=[1159,1153,1130,1157,1169,1157,1152,1144,1132,1115,1096,1082,1065,1054,1036,1015,995]
+  const foam=Array.from({length:440},()=>{
+    const j=random()*16,k=Math.floor(j)
+    const x=shore[k]+(shore[k+1]-shore[k])*(j-k)
+    return {x:x-8*random(),y:558+j*24,width:random()*6}
+  })
+  const drops=Array.from({length:850},()=>({x:random()*1900,y:random()*970}))
+  const wake=Array.from({length:110},()=>{
+    const distance=random()*100
+    return {distance,offset:(random()-.5)*(2+distance*.15)}
+  })
+
+  function boat(x,y,size,opacity,time){
+    if(x+14<left || x-130>left+w/scale || !opacity) return
+    ctx.save()
+    ctx.translate(x,y+Math.sin(time*2)*.35)
+    ctx.scale(size,size)
+    ctx.fillStyle='#efffff'
+    for(const {distance,offset} of wake){
+      ctx.globalAlpha=opacity*(1-distance/100)*.75
+      ctx.fillRect(-distance-7,offset+Math.sin(time*3+distance)*.6,3,.85)
+    }
+    ctx.globalAlpha=opacity
+    ctx.fillStyle='#103149'
+    ctx.fillRect(-9,0,17,1.7)
+    ctx.fillStyle='#fff9e6'
+    ctx.beginPath()
+    ctx.moveTo(-10,-2)
+    ctx.lineTo(12,-3)
+    ctx.lineTo(7,0)
+    ctx.lineTo(-9,0)
+    ctx.fill()
+    ctx.fillRect(-5,-5,9,3)
+    ctx.fillStyle='#38556a'
+    ctx.fillRect(-4,-4.5,7,1.6)
+    ctx.restore()
   }
-  sky.putImageData(pixels,0,0)
-  let lastFrame
-  scene.update=(t,p,changed)=>{
-    const frame=Math.floor(t*25)
+
+  function water(time,light){
+    ctx.fillStyle='#fffde8'
+    for(const {x,y,speed} of glints){
+      const glint=Math.sin(x+time*speed)
+      if(glint<.65) continue
+      ctx.globalAlpha=light*.76*glint**8
+      ctx.fillRect(x+2*Math.sin(y+time),y,3,1)
+    }
+    ctx.fillStyle='#ecffff'
+    ctx.globalAlpha=.22+.2*light
+    for(const {x,y,width} of foam){
+      ctx.fillRect(x+5*Math.sin(time*1.6+y*.055),y,width,1.5)
+    }
+    const near=(870+time*10)%1070-65
+    const far=(303+time*5)%920-60
+    boat(near,698,1.14,light*Math.min(1,(1005-near)/70),time)
+    boat(far,544,.59,light*Math.min(1,(860-far)/70),time)
+  }
+
+  function rain(time,amount){
+    ctx.globalAlpha=amount*.22
+    ctx.strokeStyle='#dfedff'
+    ctx.lineWidth=.9
+    ctx.beginPath()
+    for(const drop of drops){
+      const y=(drop.y+time*635)%970-20,x=drop.x-y*.21
+      ctx.moveTo(x,y)
+      ctx.lineTo(x-3,y+14)
+    }
+    ctx.stroke()
+  }
+
+  let lastFrame,waterOnly
+  scene.update=(time,light,changed)=>{
+    const frame=Math.floor(time*25)
     if(!changed && lastFrame===frame) return
     lastFrame=frame
-    if(changed) photo.style.filter=`saturate(${.09+.96*p}) brightness(${.51+.49*p})`
-    c.clearRect(0,0,1672,941)
-    c.globalAlpha=(1-p)**1.5
-    c.drawImage(cloud,-440+360*Math.sin(t*.019),0,2552,480)
-    seed=420
-    const {sin}=Math
-    for(let i=0;i<1800;i++){
-    let y=463+random()*478,x=random()*Math.min(1090,540+(y-463)*6,940+(941-y)*.67),s=(y-430)/500
-    c.globalAlpha=(.11+.65*p)*Math.max(0,sin(i+t*(1.8+random()*2.2)))**8
-    c.fillStyle='#fffde8';c.fillRect(x+s*2*sin(y+t),y,1+random()*5*s,.45+s*.8)
+    const rainfall=Math.max(0,1-light/.48)
+    if(changed){
+      // Let the sky clear before the beach fills and swimmers return.
+      const crowd=Math.max(0,Math.min(1,(light-.51)/.22))
+      sun.style.maskImage=`linear-gradient(rgb(0 0 0 / ${light}) 46%,rgb(0 0 0 / ${crowd}) 65%)`
     }
-    let edge=[1159,1153,1130,1157,1169,1157,1152,1144,1132,1115,1096,1082,1065,1054,1036,1015,995]
-    for(let i=0;i<660;i++){
-    let j=random()*15.98,k=Math.floor(j),y=558+j*24,x=edge[k]+(edge[k+1]-edge[k])*(j-k)
-    c.globalAlpha=(.18+.36*p)*random()
-    c.fillStyle='#ecffff';c.fillRect(x-8*random()+4*sin(t*1.6+y*.055),y,random()*6,1.5)
+    // Limit repaints to the bay once the rain stops.
+    if(waterOnly!==(rainfall===0)){
+      waterOnly=rainfall===0
+      const start=waterOnly?450:top
+      const width=waterOnly?Math.min(w,(1200-left)*scale):w
+      const height=h-(start-top)*scale
+      const ratio=Math.min(1,1/scale)
+      canvas.width=Math.ceil(width*ratio)
+      canvas.height=Math.ceil(height*ratio)
+      canvas.style.width=width+'px'
+      canvas.style.height=height+'px'
+      canvas.style.top=h-height+'px'
+      ctx.scale(scale*ratio,scale*ratio)
+      ctx.translate(-left,-start)
     }
-    function launch(x,y,s,end){
-    let visibility=p*Math.min(1,(end-x)/70)
-    c.save();c.translate(x,y+sin(t*2)*.35);c.scale(s,s)
-    for(let i=0;i<220;i++){
-    let a=random()*100
-    c.globalAlpha=visibility*(1-a/100)*random()*.85;c.fillStyle='#efffff'
-    c.fillRect(-a-7,random()*2+(i%2?1:-1)*(.8+a*.073)*random()+sin(t*3+a)*.6,3,.85)
-    }
-    c.globalAlpha=visibility;c.fillStyle='#103149';c.fillRect(-9,0,17,1.7)
-    c.fillStyle='#fff9e6';c.beginPath();c.moveTo(-10,-2);c.lineTo(12,-3);c.lineTo(7,0);c.lineTo(-9,0);c.fill()
-    c.fillRect(-5,-5,9,3);c.fillStyle='#38556a';c.fillRect(-4,-4.5,7,1.6);c.restore()
-    }
-    launch((870+t*10)%1070-65,698,1.14,1005)
-    launch((303+t*5)%920-60,544,.59,860)
-    c.globalAlpha=1
-    if(p<.45){
-    c.strokeStyle='rgba(225,242,255,'+(.45-p)*.29+')';c.lineWidth=.8;c.beginPath()
-    for(let i=0;i<1150;i++){
-    let y=(random()*970+t*635)%970-20,x=random()*1900-y*.21
-    c.moveTo(x,y);c.lineTo(x-3,y+14)}
-    c.stroke()
-    }
-   }
+    ctx.clearRect(0,0,1672,941)
+    water(time,Math.max(0,(light-.47)/.53))
+    if(rainfall) rain(time,rainfall)
+  }
 }
 
 window.niceView=(view,root,data,range,unit)=>{
-  const scene=root.querySelector('.bay') || document.createElement('div')
-  scene.className='bay'
+  const scene=root.querySelector('.nice-scene') || document.createElement('div')
+  scene.className='nice-scene'
   scene.setAttribute('aria-hidden','true')
   renderHorizon(view,root,data,unit,scene)
   const size=[scene.clientWidth,scene.clientHeight].join()
