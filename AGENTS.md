@@ -28,6 +28,16 @@ Build each theme around these ranges of the `sceneProgress()` score. The body fa
 - The current goal (190 lb at 22%) scores about 0.43. It's a milestone, not the ideal, so make it a clear step up from the gloom and save the best scenery for leaner check-ins.
 - These are guideposts, not a fixed number of steps. Add intermediate states within or between the ranges when a theme needs them, and blend between states.
 
+### Smooth across the whole range
+
+Calculate the scene directly from the score, from 0 to 1. Any change in the score, however tiny, shifts the scene by a matching tiny amount. Going from 0.18 to 0.1800001 counts, even though the screen will usually round it to the same pixels.
+
+- **No thresholds:** Don't swap images, switch stages, or start timed fades when a score crosses a line. The mood ranges above describe how the scene should feel, not where it should switch. An effect may begin partway through the range if it grows from nothing.
+- **One exception:** Readings and chart lines may flip between light and dark at a fixed score, because fading between the two can leave them unreadable against the sky.
+- **Even pacing:** Each pound of fat lost should change the scene by about the same amount, with no flat stretches, sudden jumps, or crowded middle. The score is cubed, so equal steps in score aren't equal pounds. Pace changes above 0.18 by the cube root of the score, as `sceneTools.severity(progress)` does below it.
+- **No added clutter:** Get smoothness by blending and retiming the art that's already there. Don't add objects, events, or details to mark progress. The best check-in should be no busier than the rest.
+- **Check it:** Step through the range in quarter pounds and compare frames. Look closely at the halfway points for ghosting, muddy colors, and hard-to-read text.
+
 With reduced motion on, hold the art still but keep the change from bleak to nice.
 
 ## Scene design

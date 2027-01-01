@@ -1,4 +1,20 @@
-window.paintHorizon=(ctx,city,t,time)=>{
+// The look at each score was packed into a few pounds of fat loss around dusk and dawn.
+// Each pair is [pounds lost since a score of .18, pounds at which that look used to appear],
+// spaced so every pound changes the scene by about the same amount. The looks meet again
+// at 10.2 lb (a score of .42), where the readings switch from light to dark.
+const horizonPacing=[[0,0],[1,2.8],[1.5,3.8],[2,4.2],[3,5],[4,5.8],[5.8,6.9],[8,8.7],[10.16,10.16],[12,10.9],[14,11.9],[15,12.3],[15.5,12.5],[16,13],[24,24]]
+function pacedScore(score){
+  if(score<=.18 || score>=1)return score
+  const start=Math.cbrt(.18),perPound=(1-start)/24
+  const pounds=(Math.cbrt(score)-start)/perPound
+  const i=horizonPacing.findIndex(([at])=>at>=pounds)
+  const [from,fromLook]=horizonPacing[i-1],[to,toLook]=horizonPacing[i]
+  const look=fromLook+(toLook-fromLook)*(pounds-from)/(to-from)
+  return (start+look*perPound)**3
+}
+
+window.paintHorizon=(ctx,city,score,time)=>{
+  const t=city?pacedScore(score):score
   const {width:w,height:h}=ctx.canvas
   ctx.save()
 
