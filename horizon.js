@@ -1,11 +1,7 @@
 const horizonScenes={
   cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.16,chartNight:.26,dawn:.36,moving:true},
   alpine:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,false,t,time),focus:.5,night:.16,dawn:.36,moving:true},
-  lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true},
-  halo:{backdrop:paintHaloCity,paint:paintHalo,focus:.5,moving:true},
-  barefoot:{paint:paintBarefoot,focus:.5,night:.34,moving:true},
-  cloudbreak:{paint:paintCloudbreak,focus:.5,night:.34,moving:true},
-  flyway:{paint:paintFlyway,focus:.5,moving:true}
+  lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true}
 }
 function paintScene(canvas,scene,light,time){
   const ratio=Math.min(devicePixelRatio,2)
@@ -15,27 +11,11 @@ function paintScene(canvas,scene,light,time){
   if(canvas.height!==h) canvas.height=h
   const ctx=canvas.getContext('2d')
   if(!scene.moving) return scene.paint(ctx,light)
-  if(scene.backdrop){
-    // The still layer is costly, so repaint it only when the light or size changes.
-    const key=[w,h,light].join()
-    if(canvas.backdrop?.key!==key){
-      const layer=canvas.backdrop?.layer || document.createElement('canvas')
-      layer.width=w
-      layer.height=h
-      const layerContext=layer.getContext('2d')
-      scene.backdrop(layerContext,light,sceneTools.frame(layerContext,scene.focus))
-      canvas.backdrop={key,layer}
-    }
-    ctx.setTransform(1,0,0,1,0,0)
-    ctx.drawImage(canvas.backdrop.layer,0,0)
-  }
   scene.paint(ctx,light,sceneTools.frame(ctx,scene.focus),time)
 }
 function transitionHorizon(canvas,view,target){
   const scene=horizonScenes[view]
   cancelAnimationFrame(canvas.frame)
-  if(canvas.view!==view) canvas.backdrop=null
-  canvas.view=view
   canvas.light ??= target
   // Keep the last frame time across new targets so fast scrubbing can't stall the scene.
   canvas.lastFrame ??= performance.now()

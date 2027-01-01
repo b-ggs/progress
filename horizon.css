@@ -3,13 +3,9 @@
   color:#192144;--weight:#371641;--fat:#062f46;--marker-halo:#fff9edd9;--marker-dot:currentColor;
   font:600 clamp(12px,1.25vw,19px) var(--font-sans)
 }
-:is(.horizon.night,.halo .horizon,.flyway .horizon){--marker-halo:#141329d9;--marker-dot:var(--yellow)}
-.horizon.night{color:#fff9ed;--weight:#ffebbc;--fat:#baf5ff}
-.halo .horizon{color:#fff;--weight:#a5fff2;--fat:#d1b7ff}
-.barefoot .horizon.night{--weight:#f5c2e7;--fat:#94e2d5}
-.cloudbreak .horizon.night{--weight:#f9e2af;--fat:#e2d0ff}
-.flyway .horizon{color:#fff9ed;--weight:#ffbfbd;--fat:#ffe2a8}
-.flyway .horizon footer{text-shadow:0 1px 3px #1b1028,0 0 6px #1b1028}
+.horizon.night{
+  color:#fff9ed;--weight:#ffebbc;--fat:#baf5ff;--marker-halo:#141329d9;--marker-dot:var(--yellow)
+}
 .horizon.dawn .chart-header{color:#fff9ed}
 .horizon canvas{position:absolute;inset:0;width:100%;height:100%}
 .horizon article,.horizon footer{display:flex;align-items:center;justify-content:space-between}
@@ -35,12 +31,10 @@
   .cityscape .horizon footer{top:31%}
   .cityscape .horizon article{inset:38% 6% 41%;justify-content:space-between}
 
-  .halo .horizon article{justify-content:center;align-items:safe center;gap:9%}
-  .halo .horizon section{width:30%}
-  :is(.lighthouse,.cityscape,.halo) .horizon section{
+  :is(.lighthouse,.cityscape) .horizon section{
     display:flex;flex-direction:column;align-items:start
   }
-  .cityscape .horizon section.fat,.halo .horizon section.weight{align-items:end}
+  .cityscape .horizon section.fat{align-items:end}
 }
 @media(max-width:699px){
   .horizon article{inset:56px 1% 69%}
