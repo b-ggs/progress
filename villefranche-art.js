@@ -233,7 +233,27 @@
       path('M-11 5l4 -6 -2 6 5 -7 -2 7 5 -5M7 5l9 -9', 'none',.9,.8)
       end()
     }
-    function house(x,y,w,h,columns,floors){
+    function storefront(width,height,accent){
+      const panels=Math.round(width/12)
+      const step=width/panels
+      const drop=Math.round(height*.32)
+      path(`M0 0h${width}v${height}H0Z`,pen)
+      for(let i=0;i<panels;i++){
+        group(i*step,0)
+        path(`M1 0h${step-2}v${height-6}H1Z`,blue)
+        path(`M1 0h${step-2}v${drop+6}H1Z`,pen,0,.65)
+        end()
+      }
+      path(`M0 0l4 ${drop}v3L0 0`,pen)
+      for(let i=0;i<panels;i++){
+        group(i*step,0)
+        const fabric=i%2?paper:accent
+        path(`M0 0h${step}l4 ${drop}h-${step}Z`,fabric)
+        path(`M4 ${drop}h${step}v3h-${step}Z`,fabric,.65)
+        end()
+      }
+    }
+    function house(x,y,w,h,columns,floors,awning){
       group(x,y)
       const side=w*.22
       const paint=pick(facades)
@@ -245,7 +265,8 @@
       path('M0 4L'+side+' -1L'+(w+3)+' 4','none',2,.65)
       end()
       const dx=(w-side)/columns,dy=h/floors
-      for(let j=0;j<floors;j++){
+      const residentialFloors=awning?floors-1:floors
+      for(let j=0;j<residentialFloors;j++){
         for(let i=0;i<columns;i++){
           group(side+dx*(i+.29),-h+dy*(j+.29)+r()*2)
           const windowWidth=dx*.41,windowHeight=dy*.49
@@ -261,6 +282,11 @@
         end()
         path('M5 '+(-h+dy*(j+.27))+'l5 -2v'+(dy*.55)+'l-5 1Z',pen,.3,.8)
       }
+      if(awning){
+        group(side+3,4-dy)
+        storefront(w-side-9,dy-4,awning)
+        end()
+      }
       end()
     }
     art+=`<defs><linearGradient id="${id}sea" x2="0" y2="1">
@@ -272,11 +298,10 @@
       house(-28,654,94,103,4,4)
       house(48,654,103,offset?112:147,4,offset?5:6)
       house(149,654,103,77,5,3)
-      house(254,654,117,offset?132:92,5,offset?5:3)
-      house(370,654,83,71,3,3)
+      house(254,654,117,offset?132:92,5,offset?5:3,red)
+      house(370,654,83,71,3,3,blue)
       house(462,654,80,59,4,2)
       house(544,654,89,90,4,4)
-      for(let x=245;x<465;x+=17)path('M'+x+' 633l6 -11h16l-4 12Z',pick([red,paper,paper]))
       for(let i=0;i<13;i++)foliage(473+r()*120,566+r()*26,1+r()*.79)
       path('M504 653Q509 612 479 574Q497 585 503 600L533 574 508 611 512 652Z',pen)
       for(let x of offset?[89,198,275,371]:[9,69,127,206]){
