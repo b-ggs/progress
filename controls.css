@@ -72,3 +72,13 @@ body:has(#settings[open]) #app::after{opacity:.35}
   #settings .preview{font-size:12px}
   #settings footer label{font-size:13px}
 }
+#app :is(.study,.poster,.nv,.prism) header.chart-header{
+  margin:0;padding:0;justify-content:center;border:0
+}
+#app :is(.study,.poster,.nv,.prism) .chart-header .configure{
+  position:absolute;right:calc(5vw - 10px)
+}
+#app :is(.study,.poster,.nv,.prism) .selected-date{font:500 clamp(15px,1.45vw,23px) Archivo;letter-spacing:-.025em}
+#app .study .selected-date{font:500 clamp(17px,1.8vw,28px) Bodoni}
+#app .nv .selected-date{font:700 clamp(13px,1.3vw,20px) Plex;letter-spacing:.035em;text-transform:uppercase}
+#app .prism .selected-date{font-weight:800}

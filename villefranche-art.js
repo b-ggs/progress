@@ -1,4 +1,4 @@
-// The hillside and waterfront share a 900-unit height, with more coastline on wider screens.
+// The hillside and waterfront share a baseline, with more coastline on wider screens.
 ;(()=>{
   const {randomizer,mix}=sceneTools
   let serial=0
@@ -112,9 +112,12 @@
     for(let x=0;x<w+20;x+=13)grove(x,ridge(x)+3,18,4,.54)
     for(let x=21;x<w-80;x+=135+rnd()*120) villa(x,ridge(x)+2,29,1,8,sun)
     for(let x=0;x<w+10;x+=15){
-      const y=ridge(x),exposed=Math.sin(x/85-.55)>.12&&x<w-180
-      for(let h=exposed?79+rnd()*31:13;h<378-y;h+=21)grove(x,y+h,29,5,.85)
-      if(exposed&&x%45===0)grove(x,y+19,19,3,.56)
+      const y=ridge(x)
+      const ledge=Math.max(0,1-((x-145)/147)**2,.57-((x-615)/89)**2,
+        .81-((x-963)/181)**2,.42-((x-1680)/150)**2)
+      const opening=ledge*Math.min(1,(w-x)/120)*(75+19*Math.sin(x/31)+rnd()*18)
+      for(let h=13+opening;h<378-y;h+=24)grove(x,y+h,32,4,1)
+      if(opening>45&&x%45===0)grove(x,y+19,19,3,.56)
     }
     for(let x=-8;x<w;x+=90+rnd()*86){
       const y=Math.max(294,ridge(x)+45)+rnd()*30
@@ -149,7 +152,7 @@
     for(let x=0;x<w+12;x+=15){
       for(let y=382+8*Math.sin(x/65);y<route(x);y+=19)grove(x,y,24,4,.94,undergrowth)
     }
-    for(let x=-15;x<w;x+=52+rnd()*45){
+    for(let x=-15;x<w;x+=68+rnd()*80){
       let y=372+rnd()*34
       const width=31+rnd()*31
       villa(x,y,width,3,13,facades[Math.floor(rnd()*5)],rnd()>.62)
@@ -165,6 +168,13 @@
       }
     }
     for(let x=0;x<w;x+=16)grove(x,route(x)-9,24,4,.65)
+    // Haze cools the upper villas and cliffs, keeping the bus route in the foreground.
+    s+=`<defs><linearGradient id="${id}haze" gradientUnits="userSpaceOnUse" x1="0" y1="135" x2="0" y2="446">
+      <stop stop-color="${blend('6e8294','87c4da')}" stop-opacity="0"/>
+      <stop offset=".3" stop-color="${blend('6e8294','87c4da')}" stop-opacity=".39"/>
+      <stop offset="1" stop-color="${blend('435467','619eae')}" stop-opacity=".05"/>
+    </linearGradient></defs>`
+    rect('url(#'+id+'haze)',0,135,w,325)
     let road='M-60 '+route(-60)
     for(let x=-48;x<w+84;x+=12)road+='L'+x+' '+route(x)
 
@@ -330,7 +340,7 @@
       end()
     }
     path('M0 650H'+w+'V669H0Z',paper)
-    path('M0 663H'+w+'V900H0Z','url(#'+id+'sea)',0)
+    path('M0 663H'+w+'V960H0Z','url(#'+id+'sea)',0)
     for(let i=0;i<w/4;i++)path('M'+r()*w+' '+(653+r()*14)+'l2 -5 7 -1 6 6Z',pick(p?[paper,'#cbad8d','#918579']:[paper,'#506175','#3a4d60']),.79)
     end()
     return art

@@ -22,7 +22,7 @@ function posterView(view,root,data,range,unit){
   let art=''
   series.forEach((points,k)=>{
     const d=curve(points.map(p=>[p.x,p.y]))
-    const color=k?'var(--sky)':'var(--pink)'
+    const color=k?'var(--periwinkle)':'var(--apricot)'
     art+=`<path d="${d}" stroke="${color}" stroke-width="2"/>`
     art+=goalMark(`M${points.at(-1).x} ${points.at(-1).y}L${targets[k]}`,targets[k],color)
     art+=points.map(({x,y,i})=>`<g data-index="${i}" transform="translate(${x} ${y})" style="color:${color}">
@@ -43,12 +43,12 @@ function drawFolds(canvas,w,h,[weights,fat]){
   ctx.scale(scale,scale)
   ctx.lineWidth=.9
   const styles=getComputedStyle(canvas)
-  const pink=styles.getPropertyValue('--pink'),sky=styles.getPropertyValue('--sky')
+  const apricot=styles.getPropertyValue('--apricot'),periwinkle=styles.getPropertyValue('--periwinkle')
   const random=sceneTools.randomizer(71)
   const strands=Array.from({length:53},(_,i)=>{
     const v=(i+1)/54
     const strength=i%7===3?1.2:.04+.85*random()**1.5
-    return {v,strength,slack:.6+random()*.6,span:h*Math.sin(v*Math.PI),ink:`color-mix(in srgb,${pink},${sky} ${v*100}%)`}
+    return {v,strength,slack:.6+random()*.6,span:Math.sin(v*Math.PI),ink:`color-mix(in srgb,${apricot},${periwinkle} ${v*100}%)`}
   })
   // Interpolate missing body fat check-ins along the lower edge.
   const lower=weight.map(({x})=>{
@@ -61,7 +61,7 @@ function drawFolds(canvas,w,h,[weights,fat]){
   animateTheme(canvas,(time,progress)=>{
     ctx.clearRect(0,0,w,h)
     const severity=sceneTools.severity(progress)
-    const lift=(.68+.39*progress)*(1-.94*severity)**1.7
+    const lift=(.38+.62*progress)*(1-.94*severity)**1.7
     const tear=sceneTools.clamp((severity-.28)/.72)
     // Advance from the last frame so changing speed never jumps the folds ahead.
     foldTime=reducedMotion.matches?0:foldTime+(time-lastFoldPaint)*(1-.64*severity)
@@ -70,13 +70,15 @@ function drawFolds(canvas,w,h,[weights,fat]){
       const opacity=sceneTools.clamp(1+(strength-severity)*7)
       if(!opacity) continue
       const ys=weight.map(({x,y},i)=>{
-        const phase=x/w*11+v*4-foldTime*.91
-        const bend=Math.sin(phase)*.084+Math.sin(phase*1.5-v*9+foldTime*2.1)*.027
+        const phase=x/w*11+v*1.4-foldTime*.91
+        const bend=Math.sin(phase)*.17+Math.sin(phase*1.5-v*4+foldTime*2.1)*.045
         const sag=severity*slack*v*(1-v)*(.42-.34*Math.cos(x/w*12))
-        return y+(lower[i]-y)*(v+sag)+span*bend*lift
+        // Keep the woven lines inside the two measured edges.
+        const gap=lower[i]-y
+        return y+gap*(.05+.9*(v+sag+span*bend*lift))
       })
       ctx.strokeStyle=ink
-      ctx.globalAlpha=(.62+.16*Math.cos(11*v-foldTime*1.3))*opacity
+      ctx.globalAlpha=(.38+.13*Math.cos(11*v-foldTime*1.3)+.11*progress)*opacity
       ctx.setLineDash(tear?[w*(.24+v*.18),w*.13*tear*slack]:[])
       ctx.beginPath()
       ctx.moveTo(weight[0].x,ys[0])

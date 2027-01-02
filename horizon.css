@@ -3,10 +3,19 @@
   color:#192144;--weight:#371641;--fat:#062f46;--marker-halo:#fff9edd9;--marker-dot:currentColor;
   font:600 clamp(12px,1.25vw,19px) var(--font-sans)
 }
-.horizon.night{
-  color:#fff9ed;--weight:#ffebbc;--fat:#baf5ff;--marker-halo:#141329d9;--marker-dot:var(--yellow)
+.horizon.night article,.horizon.dark-chart .horizon-chart{
+  --weight:#fff0c7;--fat:#c5f8ff;--marker-halo:#141329d9;--marker-dot:var(--yellow)
 }
-.horizon.dawn .chart-header{color:#fff9ed}
+.horizon.dark-header .chart-header,.horizon.dark-dates footer{color:#fffbf2}
+:is(.cityscape,.alpine,.lighthouse) .horizon{
+  --weight:#2c0a33;--fat:#002331;color:#101729
+}
+#app:is(.cityscape,.alpine,.lighthouse) .records{opacity:1}
+.horizon.night article,.horizon.dark-header .chart-header,.horizon.dark-dates footer{
+  text-shadow:0 1px 3px #09152d99
+}
+.lighthouse .horizon-chart{filter:drop-shadow(0 0 1px #fff8)}
+.lighthouse .dark-chart .horizon-chart{filter:drop-shadow(0 1px 1px #101830aa)}
 .horizon canvas{position:absolute;inset:0;width:100%;height:100%}
 .horizon article,.horizon footer{display:flex;align-items:center;justify-content:space-between}
 .horizon article{position:absolute;inset:64px 6% 68%;justify-content:space-around}
@@ -21,16 +30,6 @@
 .horizon footer{position:absolute;inset:54% 6% auto;font:clamp(11px,1vw,15px) Plex}
 .horizon footer span{width:0;display:flex;justify-content:center;white-space:nowrap}
 @media(min-width:700px){
-  .lighthouse .horizon article{inset:max(64px,10%) auto 51% 6%;flex-direction:column;align-items:start;justify-content:space-between}
-  .lighthouse .horizon strong{font-size:min(7vw,10.8vh)}
-  .lighthouse .horizon-chart{inset:15% 6% 56% 34%}
-  .lighthouse .horizon footer{top:47%;left:34%}
-
-  .cityscape .horizon-chart{top:max(74px,12%);bottom:71%}
-  .cityscape .horizon.dark-chart .horizon-chart{--weight:#ffebbc;--fat:#baf5ff;--marker-halo:#141329d9;--marker-dot:var(--yellow)}
-  .cityscape .horizon footer{top:31%}
-  .cityscape .horizon article{inset:38% 6% 41%;justify-content:space-between}
-
   :is(.lighthouse,.cityscape) .horizon section{
     display:flex;flex-direction:column;align-items:start
   }
@@ -40,6 +39,71 @@
   .horizon article{inset:56px 1% 69%}
   .horizon strong{font-size:12.5vw}
   .horizon-chart,.horizon footer{left:9%;right:9%}
+}
+
+@media(max-height:559px) and (min-width:480px){
+  :is(.cityscape,.alpine,.lighthouse) .horizon{min-height:320px;font-size:11px}
+  #app:is(.cityscape,.alpine,.lighthouse) .chart-header{height:44px;font-size:12px}
+  :is(.cityscape,.alpine,.lighthouse) .horizon article{
+    inset:45px auto 42% 4%;flex-direction:column;align-items:start;justify-content:space-around
+  }
+  :is(.cityscape,.alpine,.lighthouse) .horizon section{text-align:left}
+  :is(.cityscape,.alpine,.lighthouse) .horizon strong{font-size:min(6.5vw,9vh)}
+  :is(.cityscape,.alpine,.lighthouse) .horizon-chart{inset:18% 7% 56% 34%}
+  :is(.cityscape,.alpine,.lighthouse) .horizon footer{inset:48% 7% auto 34%;font-size:11px}
+}
+
+#app:is(.cityscape,.alpine,.skyline) header.chart-header{
+  justify-content:center;font:500 clamp(14px,1.3vw,21px) Plex
+}
+#app:is(.cityscape,.alpine,.skyline) .configure{position:absolute;right:1.5vw;top:8px}
+#app:is(.cityscape,.alpine) .horizon article{pointer-events:none}
+#app:is(.cityscape,.alpine) .horizon section{pointer-events:auto}
+@media(min-height:560px) and (min-width:760px){
+  #app.cityscape header.chart-header{position:absolute;inset:0 0 auto;height:29%;pointer-events:none}
+  #app.cityscape .chart-header button{pointer-events:auto}
+  .cityscape .horizon article{inset:0 7% 71%;justify-content:space-between}
+  .cityscape .horizon strong{font-size:min(8.4vw,12vh)}
+  .cityscape .horizon-chart{inset:32% 7% 50%}
+  .cityscape .horizon footer{inset:52.5% 7% auto}
+  .cityscape .horizon.dark-chart:not(.night) .horizon-chart{--weight:#2c0a33;--fat:#002331;--marker-halo:#fff9edd9;--marker-dot:currentColor}
+  .cityscape .horizon.dark-dates:not(.night) footer{color:#101729;text-shadow:none}
+  #app.alpine header.chart-header{height:15%;padding-right:30%}
+  .alpine .horizon article{inset:3% 4% 45% 72%;flex-direction:column;justify-content:space-evenly}
+  .alpine .horizon strong{font-size:min(6.6vw,10vh)}
+  .alpine .horizon-chart{inset:19% 34% 54% 7%}
+  .alpine .horizon footer{inset:49% 34% auto 7%}
+}
+@media(max-width:759px) and (min-height:560px){
+  #app:is(.cityscape,.alpine,.skyline) header.chart-header{font-size:14px;height:clamp(52px,8vh,70px)}
+  #app:is(.cityscape,.alpine,.skyline) .configure{top:50%;transform:translateY(-50%);right:1vw}
+  :is(.cityscape,.alpine) .horizon article{inset:9% 2% 71%;justify-content:space-around}
+  :is(.cityscape,.alpine) .horizon section{display:block;text-align:center}
+  :is(.cityscape,.alpine) .horizon strong{font-size:min(13.5vw,10vh)}
+  :is(.cityscape,.alpine) .horizon-chart{inset:32% max(34px,9%) 48%}
+  :is(.cityscape,.alpine) .horizon footer{inset:54.5% max(34px,9%) auto}
+  #app.alpine header.chart-header{position:absolute;inset:21.5% 0 auto}
+  .alpine .horizon article{inset:1.5% 2% 78%}
+}
+
+@media(min-width:700px) and (min-height:560px){
+ #app.lighthouse .chart-header{position:absolute;inset:6% 0 auto;justify-content:center;font-size:clamp(15px,1.4vw,24px)}
+ #app.lighthouse .configure{position:absolute;right:1%;top:calc(10px - 6vh)}
+ .lighthouse .horizon article{inset:2.6% 7% auto;align-items:start;justify-content:space-between}
+ .lighthouse .horizon section.fat{align-items:end}
+ .lighthouse .horizon strong{font-size:min(6.6vw,9vh);margin:.1em 0}
+ .lighthouse .horizon-chart{inset:25% 7% 55%}
+ .lighthouse .horizon footer{inset:47.5% 7% auto}
+}
+@media(max-width:699px) and (min-height:560px){
+ #app.lighthouse .chart-header{position:absolute;inset:21% 0 auto;justify-content:center;height:44px;font-size:clamp(14px,3.7vw,17px)}
+ #app.lighthouse .configure{position:absolute;right:2%}
+ .lighthouse .horizon article{inset:3% 7% auto;justify-content:space-between;font-size:clamp(11px,3vw,15px)}
+ .lighthouse .horizon section{display:flex;flex-direction:column;align-items:start}
+ .lighthouse .horizon section.fat{align-items:end}
+ .lighthouse .horizon strong{font-size:min(14vw,9.5vh);margin:.12em 0}
+ .lighthouse .horizon-chart{inset:33% 10% 49%}
+ .lighthouse .horizon footer{inset:53% 10% auto}
 }
 
 .villefranche .horizon{
@@ -56,14 +120,8 @@
 }
 .villefranche .horizon section.fat div:first-child::before{background:var(--fat)}
 .villefranche .horizon strong{font:550 min(7vw,8vh)/1 Archivo;letter-spacing:-.05em}
-.villefranche .horizon-chart{inset:84.5% 6% 5.8%}
+.villefranche .horizon-chart{inset:79.5% 6% 5.8%}
 .villefranche .horizon footer{top:96%;color:var(--weight)}
-@media(min-width:700px){
-  #app.villefranche .chart-header{position:absolute;inset:6% 0 auto;justify-content:center}
-  #app.villefranche .configure{position:absolute;right:1%}
-  .villefranche .horizon article{inset:1% 8% 80%;pointer-events:none}
-  .villefranche .horizon section{pointer-events:auto}
-}
 @media(max-width:699px){
   .villefranche .horizon article{inset:52px 2% 78%;justify-content:space-around}
   .villefranche .horizon strong{font-size:min(12vw,7vh)}
@@ -84,21 +142,78 @@
 .nice-scene canvas:last-child{will-change:transform}
 .nice .nice-scene::after{
   content:'';position:absolute;inset:0;
-  background:linear-gradient(#05162b80,#05162b66 30%,transparent 44%)
+  background:linear-gradient(#05162b80,#05162b70 35%,transparent 48%)
 }
 .nice .horizon strong{font:550 min(8vw,6vh)/1 Archivo;letter-spacing:-.05em}
 .nice .horizon article{inset:54px 5% 80%;justify-content:space-evenly}
-.nice .horizon-chart{inset:22% 9% 69%;filter:drop-shadow(0 1px 2px #05162b99)}
-.nice .horizon footer{inset:32% 9% auto}
-@media(min-width:700px){
-  #app.nice .chart-header{justify-content:center}
-  #app.nice .configure{position:absolute;right:1%}
-  .nice .horizon article{inset:1% 9% 82%;justify-content:space-between;pointer-events:none}
-  .nice .horizon section{pointer-events:auto}
-  .nice .horizon-chart{top:19%}
-}
+.nice .horizon-chart{inset:18.5% 9% 67%;filter:drop-shadow(0 1px 2px #05162bb3)}
+.nice .horizon footer{inset:35% 9% auto}
 @media(max-width:699px){
-  .nice .horizon article{inset:50px 0 78%}
-  .nice .horizon-chart{top:max(23%,132px);left:10%;right:10%}
-  .nice .horizon footer{left:10%;right:10%}
+  .nice .horizon article{inset:44px 0 81%}
+  .nice .horizon-chart{inset:max(20.5%,123px) 10% 64%}
+  .nice .horizon footer{inset:38% 10% auto}
+}
+
+@media (min-height:560px) {
+  #app:is(.nice,.villefranche) .chart-header {
+    position:absolute; inset:0 0 auto; height:clamp(44px,6.2vh,76px);
+    font:600 clamp(15px,1.8vh,22px) var(--font-sans); justify-content:center;
+  }
+  #app:is(.nice,.villefranche) .configure {position:absolute; right:1.5vw}
+  :is(.nice,.villefranche) .horizon strong {font-weight:600}
+  :is(.nice,.villefranche) .horizon section div:first-child span {font-weight:500}
+  :is(.nice,.villefranche) .horizon section div:first-child {white-space:nowrap}
+}
+@media (min-height:560px) and (min-width:700px) {
+  .villefranche .horizon article {
+    inset:max(41px,5.7%) 0 81.3%; justify-content:center; gap:clamp(54px,8vw,150px)
+  }
+  #app.villefranche .records {opacity:1; text-shadow:0 1px 3px #12395aab}
+  .villefranche .horizon section {width:max(175px,26vh)}
+  .villefranche .horizon strong {font-size:min(6.8vh,9vw)}
+  .nice .horizon {--rail:max(225px,28vw); font-size:clamp(12px,min(1.2vw,1.85vh),18px)}
+  #app.nice .chart-header {height:8%; pointer-events:none; padding:0 calc(100% - var(--rail)) 0 0}
+  #app.nice .chart-header button {pointer-events:auto}
+  .nice .horizon article {
+    inset:max(44px,8%) auto 63% 0; width:var(--rail);
+    flex-direction:column; justify-content:space-around
+  }
+  .nice .horizon strong {font-size:min(6.5vw,7.3vh)}
+  .nice .horizon-chart {inset:6% 7% 69% calc(var(--rail) + 3%)}
+  .nice .horizon footer {inset:34% 7% auto calc(var(--rail) + 3%)}
+}
+@media (min-height:560px) and (max-width:699px) {
+  #app:is(.nice,.villefranche) .chart-header {height:clamp(44px,7vh,72px)}
+  :is(.nice,.villefranche) .horizon article {inset:max(44px,7%) 8% 79%; justify-content:space-between}
+  :is(.nice,.villefranche) .horizon section {display:flex; flex-direction:column; align-items:flex-start}
+  :is(.nice,.villefranche) .horizon section.fat {align-items:flex-end}
+  :is(.nice,.villefranche) .horizon strong {font-size:min(12vw,6.8vh)}
+  :is(.nice,.villefranche) .horizon section div:first-child {font-size:clamp(11px,3vw,14px)}
+  .nice .horizon-chart {top:23.5%}
+}
+@media (min-height:560px) and (max-width:359px) {
+  .villefranche .horizon article {left:5%; right:5%}
+  .villefranche .horizon section div:first-child::before {width:.9em; margin-right:.3em}
+}
+
+@media(max-height:559px) and (min-width:480px){
+  :is(.nice,.villefranche) .horizon{min-height:320px;font-size:11px}
+  #app:is(.nice,.villefranche) .chart-header{
+    position:absolute;inset:1% 0 auto;height:44px;justify-content:center;font-size:12px
+  }
+  #app:is(.nice,.villefranche) .configure{position:absolute;right:1%}
+  :is(.nice,.villefranche) .horizon article{inset:1% 9% 81% 5%;justify-content:space-between}
+  :is(.nice,.villefranche) .horizon strong{font-size:7vh}
+  :is(.nice,.villefranche) .marker-ring{r:7px}
+  :is(.nice,.villefranche) .marker-dot{r:3.5px}
+  .villefranche .horizon-chart{inset:79% 7% 9%}
+  .villefranche .horizon footer{inset:94% 7% auto}
+  .nice .horizon-chart{inset:21% 7% 63%}
+  .nice .horizon footer{inset:40% 7% auto}
+  .nice .nice-scene::after{background:linear-gradient(#05162b80,#05162b70 43%,transparent 55%)}
+}
+@media(max-height:559px) and (min-width:480px) and (max-width:520px){
+  #app:is(.nice,.villefranche) .chart-header{padding-right:6vw}
+  #app:is(.nice,.villefranche) .chart-header button[data-step]{min-width:32px}
+  .villefranche .horizon article{left:1%}
 }

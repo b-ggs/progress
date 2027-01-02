@@ -40,16 +40,27 @@ function prismView(view,root,rows,range,unit){
     ${Array.from({length:180},()=>`<circle cx="${random()*178}" cy="${random()*173}" r="${random()**3*1.6+.2}" opacity="${random()*.4}"/>`).join('')}
   </pattern><rect class="dust" width="100%" height="100%" fill="url(#grit)"/>`
   const layers=[]
+  const start=Math.max(h*.29,area.querySelector('section').offsetHeight+h*.03+30)
+  const slot=(h*.97-start)/2
+  const depth=Math.min(32,w*.027,slot*.15)
+  // Leave room for the upper edge and the selected marker of the next slab.
+  const height=slot-Math.max(14,depth*1.12)-6
   for(const [k,key] of ['weight','fat'].entries()){
     const points=rows.map((row,i)=>({x:pad+datePosition(row.date)*(w-2*pad),v:row[key],i})).filter(p=>p.v!==null)
     const [low,high]=valueRange(key)
-    const top=(mobile?.37:.39)+k*.25
-    const y=v=>h*(top+(high-v)/(high-low)*.20)
+    const top=start+k*slot
+    const y=v=>top+(high-v)/(high-low)*height*.79
     const line=points.map(({x,v})=>[x,y(v)])
     const gx=w-pad,gy=y(goal[key])
     const color=k?'var(--sky)':'var(--pink)'
     const path=curve(line,true)
-    const base=h*(top+.255)
+    const base=top+height
+    let lastSeam=-Infinity
+    const seams=line.filter(([x])=>{
+      if(x-lastSeam<8) return false
+      lastSeam=x
+      return true
+    })
     const fill=k?'#64c1cb':'#de89bd'
     const face=`${path}V${base}H${pad}Z`
     layers.push({fill,path,back:line.slice().reverse(),base,gx,gy})
@@ -64,7 +75,7 @@ function prismView(view,root,rows,range,unit){
       <clipPath id="slab${k}"><path d="${face}"/></clipPath>
       <path class="glint" d="${face}" stroke="none" fill="url(#facet${k})"/>
       <path class="side" fill="var(--surface1)"/>
-      ${line.map(([x,y])=>`<path d="M${x} ${y}V${base}" opacity=".3"/>`).join('')}
+      ${seams.map(([x,y])=>`<path d="M${x} ${y}V${base}" opacity=".3"/>`).join('')}
       <g clip-path="url(#slab${k})" fill="none" stroke-dasharray="1 1">
         <use href="#cracks${k}" stroke="#fffbed" opacity=".65" transform="translate(1 0)"/>
         <g id="cracks${k}">${prismFractures(line,base,k)}</g>
@@ -98,7 +109,7 @@ function prismView(view,root,rows,range,unit){
           crack.style.strokeWidth=growth*(mobile?2:4)
         }
       }
-      const d=Math.min(32,w*.027)*(.33+.63*p+.16*Math.sin(t*1.25+k*2))*(1-.88*severity)
+      const d=depth*(.33+.63*p+.16*Math.sin(t*1.25+k*2))*(1-.88*severity)
       ridge.setAttribute('d',path+back.map(([a,b])=>`L${a+d} ${b-d}`).join('')+'Z')
       side.setAttribute('d',`M${x} ${base}l${d} ${-d}V${y-d}l${-d} ${d}Z`)
       if(goalPending){

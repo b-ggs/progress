@@ -68,9 +68,11 @@ function buildNice(scene){
 
   // Keep the bend in the beach in view even on narrow screens.
   const w=scene.clientWidth,h=scene.clientHeight
-  const scale=Math.max(w/1672,h/941)
+  // Reserve more of the sky for the plot on short and narrow screens.
+  const visibleHeight=h<560?774:w<700?842:941
+  const scale=Math.max(w/1672,h/visibleHeight)
   const left=Math.min(1672-w/scale,1140-w/scale*.49)
-  const top=(941-h/scale)*.4
+  const top=(visibleHeight-h/scale)*.33
   for(const image of photos){
     Object.assign(image.style,{
       width:1672*scale+'px',height:941*scale+'px',
@@ -223,7 +225,7 @@ function buildNice(scene){
 
   function storm(time,severity){
     const {clamp,gradient}=sceneTools
-    surge(time,clamp(severity*1.3))
+    surge(time,clamp(severity*(2.1-.95*severity)))
     for(const [i,[x,y,end,r]] of lamps.entries()){
       ctx.globalAlpha=.94*clamp((severity-.08-i*.18)*6)
       const shade=ctx.createRadialGradient(0,0,0,0,0,1)
@@ -237,6 +239,10 @@ function buildNice(scene){
       ctx.fillRect(-1,-1,2,2)
       ctx.restore()
     }
+    // Sea spray veils the far side of the bay before the whole sky closes in.
+    ctx.globalAlpha=severity*(1-severity)*3.4
+    ctx.fillStyle=gradient(ctx,260,625,[0,'#56667900'],[.53,'#647688c9'],[1,'#31425500'])
+    ctx.fillRect(0,260,1672,365)
     ctx.globalAlpha=severity**.6
     ctx.fillStyle=gradient(ctx,0,941,[0,'#020916ed'],[.32,'#061021d9'],[.48,'#0b162882'],[1,'#06102193'])
     ctx.fillRect(0,0,1672,941)
@@ -253,7 +259,7 @@ function buildNice(scene){
       ctx.fillRect(-1,-1,2,2)
       ctx.restore()
     }
-    ctx.globalAlpha=.17*severity
+    ctx.globalAlpha=.17*severity*(2-severity)
     ctx.strokeStyle='#ccdcf4'
     ctx.lineWidth=.85
     ctx.beginPath()

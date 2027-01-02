@@ -79,8 +79,9 @@ function drawWaves(plot,w,h,bands){
   let colors
   transitionProgress(canvas,(time,progress,changed)=>{
     const severity=sceneTools.severity(progress)
+    const warmth=afterglowWarmth(progress)
     if(changed){
-      const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${afterglowWarmth(progress)*100}%)`
+      const ink=(cold,warm)=>`color-mix(in srgb, ${cold}, ${warm} ${warmth*100}%)`
       style.setProperty('--paper',ink('#202125','#2b152e'))
       style.setProperty('--type',ink('#d4d4d4','#ffe1ec'))
       style.setProperty('--a',ink('#ccc5c6','#ffaccd'))
@@ -94,10 +95,10 @@ function drawWaves(plot,w,h,bands){
     }
     const age=Math.max(0,time-afterglowStart/1000)
     // Accumulate lost time so changing speed never jumps the waves ahead.
-    afterglowDelay+=(age-afterglowTime)*severity*.76
+    afterglowDelay+=(age-afterglowTime)*(.44*severity+.32*(1-warmth))
     afterglowTime=age
     const opening=reducedMotion.matches?0:Math.exp(-1.14*age)
-    const burst=opening*(1-severity)
+    const burst=opening*(1-severity)*warmth
     const phase=.62*(age-afterglowDelay)+8*(1-opening)
     ctx.clearRect(0,0,w,h)
     const span=Math.max(55,w*.095)
@@ -107,7 +108,7 @@ function drawWaves(plot,w,h,bands){
       for(let j=1;j<=21;j++){
         const q=j/21
         const rank=j*8%21
-        const strength=sceneTools.clamp((22-rank-17*severity)/2)
+        const strength=sceneTools.clamp((23-rank-10*(1-warmth)-8*severity)/2)
         if(!strength) continue
         ctx.globalAlpha=.65*strength
         const gap=severity*(.46+.24*q)
@@ -120,7 +121,7 @@ function drawWaves(plot,w,h,bands){
             +.32*Math.sin(30*u+4*k-2*z+q)+burst*.6*Math.sin(44*u-2*z+q)
           const fray=severity*(.34*Math.sin(59*u+j*4+z)+.16*Math.sin(137*u+j-z)
             +.075*Math.sin(313*u+j*5+z))
-          const dy=h*.067*(1+burst*.72)*(q*wave*(1-.35*severity)+fray)
+          const dy=h*.067*(1+burst*.72)*(q*wave*(.42+.58*warmth-.16*severity)+fray)
           // Taper the opening swell before it reaches the readings.
           const room=dy>0?h*.69-y:y-h*.28
           ctx.lineTo(x,y+room*Math.tanh(dy/room))

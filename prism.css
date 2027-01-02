@@ -1,4 +1,4 @@
-.prism{height:100dvh;min-height:590px;display:flex;flex-direction:column;font:14px Plex;box-sizing:border-box}
+.prism{height:100dvh;min-height:320px;display:flex;flex-direction:column;font:14px Plex;box-sizing:border-box}
 .prism :is(header,nav,footer div){display:flex;align-items:center;justify-content:space-between;gap:18px}
 .prism header,.prism footer{margin:0 5%;padding:2.6vh 0}
 .prism header b{font:600 34px Bodoni;letter-spacing:.12em;text-transform:uppercase}
@@ -36,5 +36,45 @@
 .prism button{min-width:40px}
 .strata .prism section:last-child{left:56%}
 .strata .prism section>span:first-child{font-size:14px}
-.prism footer{padding-bottom:28px}
+.prism footer{padding-bottom:20px}
+.strata .prism section strong{text-shadow:1px 1px var(--pink),2px 2px var(--ink)}
+.strata .prism section:last-child strong{text-shadow:1px 1px var(--sky),2px 2px var(--ink)}
+}
+@media(max-height:529px) and (orientation:landscape){
+  .strata .prism section{display:grid;grid-template-columns:auto auto;gap:3px 12px;align-items:center;font-size:11px}
+  .strata .prism section>span:first-child{font-size:12px;padding:2px 6px}
+  .strata .prism section strong{grid-column:1;grid-row:2;font-size:min(7vw,13cqh)}
+  .strata .prism section:last-child{left:54%}
+  .prism footer{font-size:11px;padding:6px 0}
+}
+
+@media(min-height:540px){
+  .strata .prism section,.strata .prism section:last-child{
+    left:5%;right:auto;top:4%;align-items:flex-start;gap:6px
+  }
+  .strata .prism section:last-child{left:auto;right:5%;align-items:flex-end}
+}
+
+@media(min-height:540px) and (min-width:940px){
+  #app .prism header.chart-header{height:44px}
+  #app .prism .chart-header [data-step]{transform:translateY(12dvh)}
+  #app .prism .chart-header .selected-date{font-size:min(2vw,3.5vh);border-bottom:2px solid;border-radius:0}
+  .strata .prism section strong{font-size:min(9vw,14cqh)}
+  .strata .prism section,.strata .prism section:last-child{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+  .strata .prism section strong,.strata .prism .records{grid-column:1/-1}
+  .strata .prism section>span:nth-of-type(2){grid-column:2;grid-row:1}
+  .strata .prism section:last-child{grid-template-columns:1fr auto}
+  .strata .prism section:last-child>span:first-child{grid-column:2;grid-row:1}
+  .strata .prism section:last-child>span:nth-of-type(2){grid-column:1;text-align:right}
+  .strata .prism section:last-child strong{text-align:right}
+}
+
+@media(min-height:540px) and (max-width:939px){
+  .strata .prism section>span:nth-of-type(2){line-height:1.2}
+  .strata .prism section strong{font-size:min(13vw,12cqh)}
+}
+
+@media(max-width:699px) and (min-height:540px){
+  #app .prism .records{gap:.8em}
+  .strata .prism section,.strata .prism section:last-child{top:5%;gap:9px}
 }

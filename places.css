@@ -1,21 +1,41 @@
-.places{height:100dvh;min-height:570px;display:flex;flex-direction:column;overflow:hidden;background:#251933;color:var(--rosewater);--p1:var(--pink);--p2:var(--sky);font:14px Plex}
+.places{height:100dvh;min-height:560px;display:flex;flex-direction:column;overflow:hidden;background:#251933;color:var(--rosewater);--p1:var(--pink);--p2:var(--sky);font:14px Plex}
 .places section>span{display:flex;align-items:center;gap:12px}
 .places footer{display:flex;justify-content:space-between;gap:12px;padding:2.6vh 5.2vw}
 .places article{position:relative;flex:1;min-height:0;container-type:size}
 .places article svg{position:absolute;inset:0}
-.places section{position:absolute;top:3%;left:5.2%;color:var(--p1);pointer-events:none;text-shadow:1px 1px 3px #251933,0 0 6px #251933}
+.places section{position:absolute;z-index:1;filter:saturate(var(--chroma));top:3%;left:5.2%;color:var(--p1);pointer-events:none;text-shadow:1px 1px 3px #251933,0 0 6px #251933}
 .places section:last-child{left:auto;right:5.2%;color:var(--p2)}
 .places section strong{display:block;font:normal min(13vw,18cqh)/1.12 Anton;letter-spacing:-.025em}
 .places section>span{margin-bottom:8px}
 .places section small{font-size:.36em;vertical-align:top;margin-left:.16em}
 .skyline{--paper:#251933;--type:var(--rosewater);--active:var(--pink);--inverse:var(--ink)}
-.skyline .places article{background:linear-gradient(#251933,#5a366e 30%,#db84a6 56%,#fab387 75%)}
+.skyline .sky{background:linear-gradient(#251933,#5a366e 30%,#db84a6 56%,#fab387 75%)}
 .skyline .places{font-weight:bold;text-transform:uppercase}
 .skyline .places strong{text-shadow:5px 6px #291430}
 @media(max-width:719px){
  .places{font-size:12px}
- .places section strong{font-size:min(14.7vw,18cqh)}
+ .places section strong{font-size:min(14.7vw,13cqh)}
  .places section>span{font-size:11px;gap:4px}
  .places section{width:42%;white-space:nowrap}
  .places footer{padding-block:16px}
+}
+@media(max-height:559px) and (min-width:480px){
+ .places{min-height:320px;font-size:12px}
+ #app.skyline .chart-header{height:44px}
+ .places footer{padding-block:8px}
+ .places section{width:auto}
+ .places section>span{margin-bottom:3px}
+ .places section strong{font-size:min(12vw,14cqh)}
+}
+@media(min-height:560px) and (min-width:760px){
+  .skyline .places section{inset:3% 62% auto auto;text-align:right}
+  .skyline .places section:last-child{inset:3% auto auto 62%;text-align:left}
+  .skyline .places section>span,#app.skyline .places .records{justify-content:flex-end}
+  .skyline .places section:last-child>span,#app.skyline .places section:last-child .records{justify-content:flex-start}
+  .skyline .places section strong{font-size:min(10vw,16.5cqh)}
+}
+@media(max-width:759px) and (min-height:560px){
+  .skyline .places section{width:46%;left:2%;right:auto;text-align:center}
+  .skyline .places section:last-child{left:auto;right:2%}
+  .skyline .places section>span{justify-content:center}
 }

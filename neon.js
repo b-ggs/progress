@@ -1,4 +1,6 @@
+let pulseDistance = 0, lastPulseTime;
 window.renderNeon = (root, data, range, unit) => {
+  if (!root.querySelector('.nv')) lastPulseTime = undefined;
   const dateText = date => date.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
   const x = index => 100 * datePosition(data[index].date);
 
@@ -80,32 +82,37 @@ window.renderNeon = (root, data, range, unit) => {
   }
   animateTheme(field, (time, progress, changed) => {
     const severity = sceneTools.severity(progress);
+    // Integrate speed so the pulse stays in place when scrubbing between readings.
+    const speed = (12 + 24 * progress) * (1 - .6 * severity);
+    pulseDistance = reducedMotion.matches ? 0 : (pulseDistance + (time - (lastPulseTime ?? time)) * speed) % 124;
+    lastPulseTime = time;
     const fade = (start, end) => sceneTools.clamp((severity - start) / (end - start));
-    const power = 1 - fade(.01, .49);
+    const power = (.44 + .56 * progress) * (1 - fade(0, .82));
     if (changed) {
-      field.classList.toggle('nv-failing', severity > .01);
+      field.style.setProperty('--acid', sceneTools.mix(progress, 'd3d7c6', 'd2ff38'));
+      field.style.setProperty('--cherry', sceneTools.mix(progress, 'dfc1cb', 'ff5481'));
       field.style.setProperty('--power', power);
-      field.style.setProperty('--hollow', fade(.31, .96));
-      grid.style.opacity = 1 - fade(.12, .79);
+      field.style.setProperty('--remnant', .36 * severity);
+      grid.style.opacity = (.48 + .52 * progress) * (1 - fade(.12, .92));
       Array.from(grid.children).forEach((beam, i) => {
         beam.style.opacity = 1 - fade(.01, .2 + Math.floor(i / 3) * .15);
       });
     }
     const positions = tracks.map(({line, crawl, pulse, glow, echoes}, k) => {
-      const x = (time * 23 + 51 + 60 * k) % 124 - 4;
+      const x = (pulseDistance + 51 + 60 * k) % 124 - 4;
       pulse.setAttribute('gradientTransform', `translate(${x} 0)`);
-      if (power < 1) {
+      if (severity) {
         const slowX = (time * 5 + 51 + 60 * k) % 124 - 4;
         crawl.setAttribute('gradientTransform', `translate(${slowX} 0)`);
       }
       const dip = Math.max(0, -Math.cos(time * .83 + k * 1.5)) ** 2;
-      const voltage = 1 - .36 * dip * fade(.01, .25) * (1 - severity);
+      const voltage = 1 - .29 * dip * fade(0, .25) * (1 - .65 * severity);
       line.style.setProperty('--voltage', voltage);
       glow.style.opacity = (.42 + .46 * progress) * power * voltage;
       echoes.forEach((echo, i) => {
         const wave = Math.cos(time * 2.2 - i * .89 + k);
         echo.setAttribute('y', (i + 1) * (1.55 + .45 * wave));
-        echo.setAttribute('opacity', (1 - fade(.01, .46 - .08 * i)) * voltage * (.33 + .21 * wave) / (1 + .65 * i));
+        echo.setAttribute('opacity', (1 - fade(0, .69 - .12 * i)) * power * voltage * (.33 + .21 * wave) / (1 + .65 * i));
       });
       return x;
     });

@@ -192,16 +192,16 @@
         backdrop.globalAlpha=.68*severity
         backdrop.fillStyle='#030d19'
         backdrop.fillRect(0,0,width,height)
-        backdrop.globalAlpha=clamp(severity*2.6)
-        backdrop.drawImage(cloud,0,0,width,cloud.height*(.56+.37*severity))
+        backdrop.globalAlpha=clamp(severity*3.6)
+        backdrop.drawImage(cloud,0,0,width,cloud.height*(.62+.31*severity))
       }
       if(!severity)return
       ctx.clearRect(0,0,width,height)
       for(const {x,y,size,phase,foam} of waves){
         const swell=.66+.34*Math.sin(time*2.6+phase)
-        const h=size*(3+severity*17)*swell
+        const h=size*(3+severity*(24-7*severity))*swell
         const w=size*(35+foam*39)
-        ctx.globalAlpha=clamp(severity*3)*clamp(1-(y-shore-48)/85)
+        ctx.globalAlpha=clamp(severity*4.5)*clamp(1-(y-shore-48)/85)
         ctx.save()
         ctx.translate(x+9*Math.sin(time*1.5+phase),y)
         ctx.scale(w,h)

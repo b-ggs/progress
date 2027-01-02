@@ -1,4 +1,4 @@
-function villefrancheLayer(scene,art,width,phone){
+function villefrancheLayer(scene,art,width,height,phone){
   // Give the readings and chart extra room without stretching the hillside.
   if(phone){
     const bands=[[0,140,0,220],[140,560,220,560],[700,200,780,310]]
@@ -10,7 +10,7 @@ function villefrancheLayer(scene,art,width,phone){
   const ratio=Math.min(devicePixelRatio,2)
   canvas.width=Math.round(scene.clientWidth*ratio)
   canvas.height=Math.round(scene.clientHeight*ratio)
-  const source=`<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${width} ${phone?1090:900}" preserveAspectRatio="none">${art}</svg>`
+  const source=`<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${art}</svg>`
   const image=new Image()
   const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}))
   image.onerror=()=>URL.revokeObjectURL(url)
@@ -35,8 +35,8 @@ function buildVillefranche(scene,width,height,phone){
   // Crossfade two fixed illustrations so scrubbing doesn't redraw thousands of trees.
   const winter=villefrancheArt(0,width)
   const summer=villefrancheArt(1,width)
-  const dark=villefrancheLayer(scene,winter.art,width,phone)
-  const bright=villefrancheLayer(scene,summer.art,width,phone)
+  const dark=villefrancheLayer(scene,winter.art,width,height,phone)
+  const bright=villefrancheLayer(scene,summer.art,width,height,phone)
   scene.replaceChildren(dark,bright)
   let shutters
   const update=villefrancheLife(scene,winter.road,width,height,phone)
@@ -50,7 +50,7 @@ function buildVillefranche(scene,width,height,phone){
       bright.style.opacity=light
       const closed=sceneTools.clamp((sceneTools.severity(light)-.22)*2)
       if(closed && !shutters){
-        shutters=villefrancheLayer(scene,villefrancheShutters(width),width,phone)
+        shutters=villefrancheLayer(scene,villefrancheShutters(width),width,height,phone)
         bright.after(shutters)
       }
       if(shutters) shutters.style.opacity=closed
@@ -68,7 +68,7 @@ window.villefrancheView=(view,root,data,range,unit)=>{
   scene.setAttribute('aria-hidden','true')
   renderHorizon(view,root,data,unit,scene)
   const phone=scene.clientWidth<700
-  const height=phone?1090:900
+  const height=phone?1090:960
   const width=Math.round(height*scene.clientWidth/scene.clientHeight)
   const size=[scene.clientWidth,scene.clientHeight,devicePixelRatio].join()
   if(scene.size!==size){

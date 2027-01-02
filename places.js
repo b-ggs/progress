@@ -9,6 +9,8 @@ window.placesView = (view,root,data,range,unit)=>{
   </div>`
   const area=root.querySelector('.places article')
   const w=area.clientWidth,h=area.clientHeight,pad=w*.052
+  const narrow=w<h || (small && h>450)
+  const radius=narrow?Math.min(h*.047,w*.095):Math.min(h*.095,w*.09)
   let seed=527
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
@@ -25,7 +27,7 @@ window.placesView = (view,root,data,range,unit)=>{
       return `<path fill="${color}" d="M0 0${edge.repeat(2)}v-${h}H0Z"/>`
     }
     let art=`<g class="stars">${repeat(w/5,()=>rect(random()*w,random()*h*.54,2,2,'#f6caebad'))}</g>
-      <circle class="moon" cx="${w*.52}" r="${Math.min(h*.125,w*.12)}" fill="#ffdbb4"/>
+      <circle class="moon" cx="${w*.5}" r="${radius}" fill="#ffdbb4"/>
       <g class="clouds">${repeat(10,i=>{
         const width=36+w*(.06+.12*Math.abs(Math.sin(78*i+5)))
         return `<g fill="${i%2?'#714477':'#ffb8af'}">
@@ -65,7 +67,7 @@ window.placesView = (view,root,data,range,unit)=>{
   for(const [k,key] of ['weight','fat'].entries()){
     const rows=data.map((row,i)=>({i,v:row[key],x:pad+(w-pad*2)*datePosition(row.date)})).filter(p=>p.v!==null)
     const [lo,hi]=valueRange(key)
-    const y=v=>h*((small?.39:.365)+k*.23+(.235*(hi-v)/(hi-lo||1)))
+    const y=v=>h*((narrow?.415:.39)+k*.23+(.235*(hi-v)/(hi-lo||1)))
     const points=rows.map(p=>[p.x,y(p.v)])
     const target=[pad+(w-pad*2)*datePosition(goal.date),y(goal[key])]
     const color=k?'var(--p2)':'var(--p1)'
@@ -76,7 +78,7 @@ window.placesView = (view,root,data,range,unit)=>{
     pins+=points.map(([x,y],j)=>`<g data-index="${rows[j].i}" transform="translate(${x} ${y})" style="color:${color}">
       <circle r="${small?2:3.6}" fill="#2c213b" stroke="currentColor" stroke-width="2"/></g>`).join('')
   }
-  area.insertAdjacentHTML('afterbegin',`<svg width="${w}" height="${h}">${skyline()}<g stroke-linejoin="round">${lines}</g>${pins}</svg>`)
+  area.insertAdjacentHTML('afterbegin',`<svg class="sky" width="${w}" height="${h}">${skyline()}</svg><svg width="${w}" height="${h}"><g stroke-linejoin="round">${lines}</g>${pins}</svg>`)
   const stars=area.querySelectorAll('.stars rect'),beacons=area.querySelectorAll('.beacon')
   const moon=area.querySelector('.moon'),clouds=area.querySelector('.clouds')
   const plane=area.querySelector('.plane'),flash=plane.querySelector('.flash')
@@ -85,16 +87,24 @@ window.placesView = (view,root,data,range,unit)=>{
   const smog=area.querySelector('.smog'),banks=Array.from(smog.children)
   const blackout=area.querySelector('.blackout')
   const bands=Array.from(clouds.children)
-  let lastTick
-  animateTheme(area,(t,p,changed)=>{
+  let lastTick,lastPaint
+  const sky=area.querySelector('.sky')
+  const places=area.parentElement
+  transitionProgress(area,(t,score,changed)=>{
+    if(!changed && t-lastPaint<.032) return
+    lastPaint=t
+    const p=sceneTools.evenPace(score)
     const severity=sceneTools.severity(p)
     const {clamp}=sceneTools
     const tick=Math.floor(t*5)
     if(changed){
-      moon.setAttribute('cy',h*(.583-.145*p))
+      places.style.background=sceneTools.mix((1+p-severity)/2,'111012','181819','281938')
+      places.style.setProperty('--chroma',.36+.64*Math.sqrt(p))
+      sky.style.filter=`saturate(${.09+1.04*p}) brightness(${.81+.21*p})`
+      moon.setAttribute('cy',h*(narrow?.302-.019*p:.21-.078*p))
       clouds.style.opacity=(.62-.39*p)*(1-clamp(severity*1.6))
       plane.style.opacity=1-clamp(severity*5)
-      moon.style.opacity=1-clamp((severity-.2)*2.6)
+      moon.style.opacity=(.28+.72*p)*(1-clamp((severity-.2)*2.6))
       smog.style.display=severity?'':'none'
       smog.style.opacity=clamp(severity*3.5)
       blackout.style.display=smog.style.display
@@ -132,12 +142,12 @@ window.placesView = (view,root,data,range,unit)=>{
     if(severity>=.625) return
     for(const [i,cloud] of bands.entries()){
       const x=((i*.618+.38+t*(.024+.005*(i%3)))%1*1.45-.39)*w
-      const y=(.393+.017*i+.009*Math.sin(i*13))*h
+      const y=(.315+.017*i+.009*Math.sin(i*13))*h
       cloud.setAttribute('transform',`translate(${Math.round(x)} ${Math.round(y)})`)
     }
     if(severity>=.2) return
     const u=(.42+t*.06)%1
-    plane.setAttribute('transform',`translate(${Math.round(u*(w+100)-15)} ${Math.round(h*(.405-.052*u))}) rotate(-3)`)
+    plane.setAttribute('transform',`translate(${Math.round(u*(w+100)-15)} ${Math.round(h*(narrow?.382-.025*u:.35-.023*u))}) rotate(-3)`)
     flash.style.opacity=Math.sin(6*t)>.56?1:0
   })
 }

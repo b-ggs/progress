@@ -3,17 +3,16 @@
   src: url("fonts/barlow-condensed-bold-italic.ttf");
 }
 .nv {
-  --acid: #d2ff38;
-  --cherry: #ff4289;
+  --background: #09090e;
   --fog: #9c9ca9;
   --edge: 5vw;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  min-height: 490px;
+  min-height: 320px;
   overflow: hidden;
-  background: #09090e;
+  background: var(--background);
   color: #fafaff;
   text-transform: uppercase;
   font: bold clamp(10px, .95vw, 15px)/1.15 'Courier New',monospace;
@@ -62,7 +61,12 @@
 .nv-series svg {overflow:visible}
 .nv-weight {color:var(--acid)}
 .nv-fat {color:var(--cherry)}
-.nv-trace {stroke:currentColor; stroke-width:3; filter:drop-shadow(0 0 1px currentColor)}
+.nv-trace {
+  stroke:currentColor;
+  stroke-width:calc(2px + var(--power) * 1px);
+  opacity:var(--voltage);
+  filter:drop-shadow(0 0 1px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent));
+}
 .nv-glow {filter:blur(.8px)}
 .nv-series button {
   position: absolute;
@@ -78,10 +82,10 @@
   content:'';
   width: clamp(6px,.55vw,10px);
   aspect-ratio:1;
-  background:#09090e;
+  background:var(--background);
   border:2px solid;
   border-radius:50%;
-  box-shadow:0 0 12px currentColor;
+  box-shadow:0 0 12px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent);
 }
 .nv-series button:focus-visible:before {
   outline:1px solid;
@@ -100,16 +104,13 @@
   font: normal 1em/.76 Overdrive, sans-serif;
   letter-spacing:-.047em;
   margin: -.02em .05em .04em -.02em;
-  text-shadow: 0 0 .17em color-mix(in srgb,currentColor 22%,transparent);
+  text-shadow: 0 0 .17em color-mix(in srgb,currentColor calc(22% * var(--power)),transparent);
 }
 .nv-digits small {
   font-size: .47em;
   margin-left:.09em;
-  color:transparent;
-  -webkit-text-stroke: .018em var(--acid);
   letter-spacing:-.03em;
 }
-.nv-fat .nv-digits small {-webkit-text-stroke-color:var(--cherry)}
 .nv-label {
   display:flex;
   align-items:center;
@@ -136,16 +137,6 @@
   .nv-series:has(button:nth-of-type(27):last-child) button:nth-of-type(even) {display:none}
 }
 
-.plum .nv {
-  --acid: var(--text-brand);
-  --cherry: var(--text-info);
-  --fog: var(--muted-foreground);
-  background: var(--background);
-  color: var(--foreground);
-}
-.plum .nv-field {border-color:var(--border)}
-.plum .nv-series button:before {background:var(--background)}
-.plum .nv-axis span:last-child {color:var(--foreground)}
 .timeline span {position:absolute;top:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;color:var(--fog)}
 .timeline span:first-child {transform:none}
 .timeline span:last-child {transform:translateX(-100%)}
@@ -163,26 +154,39 @@
   background:currentColor;
   outline:2.5px solid;
   outline-offset:4px;
-  box-shadow:0 0 0 4px var(--background),0 0 22px 6px currentColor;
+  box-shadow:0 0 0 4px var(--background),0 0 22px 6px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent);
 }
 
-.nv-failing .nv-digits {
-  -webkit-text-fill-color:color-mix(in srgb,currentColor calc(100% - 95% * var(--hollow)),transparent);
-  -webkit-text-stroke:calc(.012em * var(--hollow)) currentColor;
-  text-shadow:0 0 .17em color-mix(in srgb,currentColor calc(22% * var(--power)),transparent);
+.nv-series svg > path:first-of-type, .nv-glow + use {opacity:var(--power)}
+.nv-remnant {opacity:var(--remnant)}
+@media(max-height:489px) and (orientation:landscape){
+  .nv-reading{display:grid;grid-template-columns:auto auto;gap:3px 12px}
+  .nv-digits{grid-row:1/3;grid-column:1;align-self:center}
+  .nv-weight .nv-digits{grid-column:2}
+  .nv-label{margin:0}
+  .nv-reading .records{margin:0}
 }
-.nv-failing .nv-digits small {-webkit-text-fill-color:transparent}
-.nv-failing .nv-series svg > path:first-of-type {opacity:var(--power)}
-.nv-failing .nv-trace {
-  stroke-width:calc(2px + var(--power) * 1px);
-  opacity:var(--voltage);
-  filter:drop-shadow(0 0 1px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent));
+
+@media(min-height:540px){
+  .nv-field{border-top:none}
+  .nv-reading.nv-weight,.nv-reading.nv-fat{
+    left:0;right:auto;top:2%;bottom:auto;align-items:flex-start;font-size:min(17cqw,19cqh)
+  }
+  .nv-reading.nv-fat{left:auto;right:0;align-items:flex-end}
+  .nv-reading .nv-label{margin:0 0 1.6cqh;letter-spacing:.06em;gap:.6em}
+  .nv-reading .records{margin-top:1.5cqh}
+  .nv-series{top:10%;height:111%}
+  .nv-grid{top:34%;height:66%;border-top:1px solid #34343a}
 }
-.nv-failing .nv-glow + use {opacity:var(--power)}
-.nv-failing .nv-series button:not(.picked):before {
-  box-shadow:0 0 12px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent);
+
+@media(max-width:699px) and (min-height:540px){
+  .nv-reading.nv-weight,.nv-reading.nv-fat{top:4%;font-size:min(18cqw,16cqh)}
+  .nv-reading .nv-label{flex-direction:column;align-items:inherit;font-size:11px;gap:4px}
+  .nv-reading .nv-label span{padding:2px 4px}
+  #app .nv .records{gap:.8em}
 }
-.nv-failing .nv-remnant {opacity:calc(.36 * (1 - var(--power)))}
-.nv-failing .nv-series .picked:before {
-  box-shadow:0 0 0 4px var(--background),0 0 22px 6px color-mix(in srgb,currentColor calc(100% * var(--power)),transparent);
+
+@media(max-width:699px) and (min-height:760px){
+  .nv-grid{top:27%;height:73%}
+  .nv-series{top:3%;height:119%}
 }

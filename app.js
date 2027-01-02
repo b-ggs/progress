@@ -195,7 +195,7 @@ function render(){
     displayedProgress=undefined
     progressTime=undefined
   }
-  app.className=theme+(theme==='neon'?' plum':'')
+  app.className=theme
   const draw=themes[theme][1]
   if(draw===renderNeon) draw(app,data,range,unit)
   else draw(theme,app,data,range,unit)

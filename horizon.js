@@ -1,7 +1,7 @@
 const horizonScenes={
-  cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.42,dawn:.44,moving:true},
-  alpine:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,false,t,time),focus:.5,night:.42,dawn:.44,moving:true},
-  lighthouse:{paint:paintLighthouse,focus:.92,night:.6,moving:true}
+  cityscape:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,true,t,time),focus:.5,night:.35,header:.39,chart:.34,dates:.33,moving:true},
+  alpine:{paint:(ctx,t,frame,time)=>paintHorizon(ctx,false,t,time),focus:.5,night:.35,header:.39,chart:.34,dates:.33,moving:true},
+  lighthouse:{paint:paintLighthouse,focus:.92,night:.53,header:.58,chart:.47,dates:.4,moving:true}
 }
 function paintScene(canvas,scene,light,time){
   const ratio=Math.min(devicePixelRatio,2)
@@ -20,8 +20,15 @@ function transitionHorizon(canvas,view,target){
   // Keep the last frame time across new targets so fast scrubbing can't stall the scene.
   canvas.lastFrame ??= performance.now()
   const moving=scene.moving && !reducedMotion.matches
+  const cityDesktop=view==='cityscape' && innerWidth>=700 && innerHeight>=560
+  let lastPaint=-Infinity
   function tick(now){
     if(!canvas.isConnected) return
+    if(moving && canvas.light===target && now-lastPaint<32){
+      canvas.frame=requestAnimationFrame(tick)
+      return
+    }
+    lastPaint=now
     // Cap slow frames so a hitch doesn't show up as a jump in the scene.
     const elapsed=Math.min(32,Math.max(0,now-canvas.lastFrame))
     const remaining=(target-canvas.light)*Math.exp(-elapsed/150)
@@ -29,10 +36,11 @@ function transitionHorizon(canvas,view,target){
     const running=moving || !settled
     canvas.light=settled?target:target-remaining
     canvas.lastFrame=running?now:null
-    const night=canvas.light<(scene.night??0)
-    canvas.parentElement.classList.toggle('night',night)
-    canvas.parentElement.classList.toggle('dawn',!night && canvas.light<(scene.dawn??0))
-    canvas.parentElement.classList.toggle('dark-chart',canvas.light<(scene.chartNight??0))
+    const {classList}=canvas.parentElement
+    classList.toggle('night',canvas.light<scene.night)
+    classList.toggle('dark-header',canvas.light<scene.header)
+    classList.toggle('dark-chart',canvas.light<(cityDesktop?.37:scene.chart))
+    classList.toggle('dark-dates',canvas.light<(cityDesktop?.36:scene.dates))
     paintScene(canvas,scene,canvas.light,moving?now/1000:3)
     if(running) canvas.frame=requestAnimationFrame(tick)
   }
@@ -64,7 +72,7 @@ function renderHorizon(view,root,data,unit,scene){
 
   const chart=root.querySelector('.horizon-chart')
   const w=chart.clientWidth, h=chart.clientHeight
-  const ticks=timeTicks(view==='lighthouse' && innerWidth>=700?w:innerWidth)
+  const ticks=timeTicks(view==='lighthouse' || innerHeight<560?w:innerWidth)
   root.querySelector('footer').innerHTML=ticks.map(t=>`<span>${t.label}</span>`).join('')
   let paths='',nodes=''
   for(const [k,key] of keys.entries()){
